@@ -1,243 +1,88 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>RGSMT - 3D Animated Website</title>
-    <style>
-        /* Reset and Base Styles */
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: #0a0a0f;
-            color: #e0e0e0;
-            overflow-x: hidden;
-            height: 100vh;
-            display: flex;
-            flex-direction: column;
-        }
-
-        /* Header / Logo Area */
-        header {
-            position: fixed;
-            top: 0;
-            width: 100%;
-            padding: 1rem 2rem;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            z-index: 1000;
-        }
-
-        .logo {
-            font-size: 1.5rem;
-            font-weight: 800;
-            color: #ff00ff;
-            letter-spacing: 2px;
-            text-transform: uppercase;
-        }
-
-        /* Main Carousel Container */
-        .carousel-container {
-            position: relative;
-            width: 100%;
-            height: 100vh;
-            overflow: hidden;
-            perspective: 1000px; /* Enable 3D */
-        }
-
-        /* The 3D Slide Container */
-        .carousel-wrapper {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            transform-style: preserve-3d;
-            transition: transform 1s ease-out;
-        }
-
-        /* Individual Slides */
-        .slide {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            backface-visibility: hidden;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            text-align: center;
-            padding: 2rem;
-        }
-
-        /* Slide 1 (Baroque) */
-        .slide-1 {
-            background: linear-gradient(to bottom, #f0f8ff, #e6f3ff);
-            transform: rotateY(0deg);
-        }
-
-        /* Slide 2 (Circle HQ) */
-        .slide-2 {
-            background: linear-gradient(to bottom, #fcf0f8, #f3e6f3);
-            transform: rotateY(90deg); /* Start rotated to the side */
-        }
-
-        /* Content Styles */
-        .slide-title {
-            font-size: 8rem;
-            font-family: 'Playfair Display', serif;
-            font-weight: 800;
-            color: #ff00ff;
-            text-shadow: 0 0 10px rgba(255, 0, 255, 0.5);
-            margin-bottom: 1rem;
-            line-height: 1.1;
-        }
-
-        .slide-subtitle {
-            font-size: 1.5rem;
-            color: #ffd700;
-            text-shadow: 0 0 5px rgba(255, 215, 0, 0.5);
-        }
-
-        /* Navigation Arrows */
-        .nav-arrow {
-            position: absolute;
-            top: 50%;
-            transform: translateY(-50%);
-            width: 50px;
-            height: 50px;
-            border-radius: 50%;
-            background: rgba(255, 0, 255, 0.2);
-            border: 2px solid #ff00ff;
-            color: #ff00ff;
-            font-size: 1.5rem;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            cursor: pointer;
-            z-index: 10;
-            transition: all 0.3s ease;
-        }
-
-        .nav-arrow:hover {
-            background: rgba(255, 0, 255, 0.5);
-            transform: scale(1.1);
-        }
-
-        .nav-left {
-            left: 2rem;
-        }
-
-        .nav-right {
-            right: 2rem;
-        }
-
-        /* Footer / Bottom Text */
-        .footer-text {
-            position: absolute;
-            bottom: 2rem;
-            color: #aaa;
-            font-size: 0.9rem;
-            text-align: center;
-            width: 100%;
-        }
-
-        /* Responsive Adjustments */
-        @media (max-width: 768px) {
-            .slide-title {
-                font-size: 5rem;
-            }
-            .nav-arrow {
-                width: 40px;
-                height: 40px;
-                font-size: 1.2rem;
-            }
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MAST 3D EXPERIENCE</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;500;700&family=Syne:wght@800&display=swap" rel="stylesheet">
 </head>
 <body>
+  <div id="canvas-container"></div>
 
-    <!-- Header -->
-    <header>
-        <div class="logo">RGSMT</div>
-    </header>
+  <!-- UI Layer -->
+  <header class="ui-layer">
+    <div class="brand">NEON<span>VERSE</span></div>
+    <nav>
+      <a href="#about" data-scroll>About</a>
+      <a href="#work" data-scroll>Work</a>
+      <a href="#contact" data-scroll>Contact</a>
+    </nav>
+  </header>
 
-    <!-- Main Carousel -->
-    <div class="carousel-container">
-        <div class="carousel-wrapper" id="carousel-wrapper">
-            <!-- Slide 1: Baroque Baroque -->
-            <div class="slide slide-1">
-                <h1 class="slide-title">Baroque Baroque</h1>
-                <p class="slide-subtitle">A living installation where real-time data, sound and movement turn Circles financial network into a space you can walk through.</p>
-            </div>
-
-            <!-- Slide 2: Circle HQ -->
-            <div class="slide slide-2">
-                <h1 class="slide-title">Circle hq</h1>
-                <p class="slide-subtitle">A living installation where real-time data, sound and movement turn Circles financial network into a space you can walk through.</p>
-            </div>
+  <main class="ui-layer">
+    <!-- Hero Section -->
+    <section id="hero" class="scroll-section">
+      <div class="content">
+        <h1 data-split><span class="line">ENTER THE</span> <span class="line highlight">NEONVERSE</span></h1>
+        <p class="hero-sub" data-reveal>Real-time WebGL • Custom Shaders • Post-FX • Scroll Magic</p>
+        <div class="scroll-indicator" data-reveal delay="0.8">
+          <span>SCROLL</span>
+          <svg viewBox="0 0 24 24"><path d="M12 4v16m8-8H4"/></svg>
         </div>
+      </div>
+    </section>
 
-        <!-- Navigation Arrows -->
-        <div class="nav-arrow nav-left" id="prev-arrow">←</div>
-        <div class="nav-arrow nav-right" id="next-arrow">→</div>
-    </div>
+    <!-- About Section (Triggers 3D Transition) -->
+    <section id="about" class="scroll-section">
+      <div class="content">
+        <h2 data-reveal><span class="num">01</span>PHILOSOPHY</h2>
+        <div class="grid-2">
+          <p data-reveal>We don't just build websites. We craft **immersive digital ecosystems**. Every pixel is calculated. Every frame is rendered at 60fps. This is the intersection of <span class="acc">Art</span> and <span class="acc">Engineering</span>.</p>
+          <div class="stats" data-reveal>
+            <div class="stat"><strong>144<sup>Hz</sup></strong><span>Target FPS</span></div>
+            <div class="stat"><strong>0<sup>ms</sup></strong><span>Jank Tolerance</span></div>
+            <div class="stat"><strong>∞</strong><span>Creativity</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
 
-    <!-- Footer Text -->
-    <div class="footer-text">
-        © 2024 RGSMT | Creative Developer | Open to a permanent role and freelance projects
-    </div>
+    <!-- Work Section (Another 3D State) -->
+    <section id="work" class="scroll-section">
+      <div class="content">
+        <h2 data-reveal><span class="num">02</span>ARTIFACTS</h2>
+        <div class="projects" data-reveal>
+          <div class="proj-card" data-tilt>
+            <div class="proj-media"></div>
+            <div class="proj-info"><h3>NEURAL INTERFACE</h3><p>Real-time EEG Visualization</p></div>
+          </div>
+          <div class="proj-card" data-tilt>
+            <div class="proj-media"></div>
+            <div class="proj-info"><h3>QUANTUM FLOW</h3><p>WebGPU Particle Simulation</p></div>
+          </div>
+          <div class="proj-card" data-tilt>
+            <div class="proj-media"></div>
+            <div class="proj-info"><h3>CYBER ARCHIVE</h3><p>Immersive Data Storytelling</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
 
-    <script>
-        // 3D Carousel Logic
-        const carouselWrapper = document.getElementById('carousel-wrapper');
-        const prevArrow = document.getElementById('prev-arrow');
-        const nextArrow = document.getElementById('next-arrow');
+    <section id="contact" class="scroll-section">
+       <div class="content">
+        <h2 data-reveal><span class="num">03</span>CONNECT</h2>
+        <p data-reveal style="max-width: 600px; margin: 0 auto; text-align: center;">Ready to build something legendary? <br> Drop a signal. We respond in milliseconds.</p>
+        <a href="mailto:hello@neonverse.dev" class="btn-glow" data-reveal>INITIATE HANDSHAKE</a>
+       </div>
+    </section>
+  </main>
 
-        let currentSlideIndex = 0; // 0 = Slide 1, 1 = Slide 2
+  <footer class="ui-layer">
+    <p>Built with <span style="color: #ff006e">♥</span> using Three.js, GSAP & Post-Processing</p>
+  </footer>
 
-        // Function to go to the next slide (3D rotation)
-        function goToNextSlide() {
-            // Rotate the container 90 degrees clockwise
-            carouselWrapper.style.transform = 'rotateY(90deg)';
-            
-            // Update the index (for logic, though visually it's handled by rotation)
-            currentSlideIndex = (currentSlideIndex + 1) % 2;
-            
-            // After a short delay, reset the rotation to prepare for next click
-            setTimeout(() => {
-                carouselWrapper.style.transform = 'rotateY(0deg)';
-            }, 1000);
-        }
-
-        // Function to go to the previous slide (counter-rotation)
-        function goToPrevSlide() {
-            // Rotate the container 90 degrees counter-clockwise
-            carouselWrapper.style.transform = 'rotateY(-90deg)';
-            
-            // Update index
-            currentSlideIndex = (currentSlideIndex - 1 + 2) % 2;
-            
-            setTimeout(() => {
-                carouselWrapper.style.transform = 'rotateY(0deg)';
-            }, 1000);
-        }
-
-        // Event Listeners
-        nextArrow.addEventListener('click', goToNextSlide);
-        prevArrow.addEventListener('click', goToPrevSlide);
-
-        // Optional: Auto-advance every 5 seconds
-        // setInterval(goToNextSlide, 5000);
-    </script>
-
+  <script type="module" src="/main.js"></script>
 </body>
 </html>
