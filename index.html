@@ -3,432 +3,818 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MCHost | Premium Minecraft Server Hosting</title>
+    <title>RGSMT - Minecraft & VPS Hosting</title>
     <style>
-        /* ---------- CSS Variables ---------- */
         :root {
-            --bg: #0d0d0d;
-            --fg: #e0e0e0;
-            --accent: #FFC107;
-            --accent-hover: #FF5722;
-            --green: #4CAF50;
-            --card: #151515;
-            --minecraft-brown: #8B4513;
-            --dark: #111;
+            --bg: #0a0a0f;
+            --card-bg: #12121a;
+            --text: #e0e0e0;
+            --accent: #ff00ff;
+            --accent-hover: #ff00cc;
+            --muted: #a0a0a0;
+            --border: #2a2a3a;
         }
 
-        /* ---------- Reset & Base ---------- */
-        * { margin: 0; padding: 0; box-sizing: border-box; }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: var(--bg);
-            color: var(--fg);
+            background-color: var(--bg);
+            color: var(--text);
             line-height: 1.6;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
         }
-        a { text-decoration: none; color: inherit; }
-        ul { list-style: none; }
 
-        /* ---------- Navigation ---------- */
-        nav {
+        header {
             position: fixed;
             top: 0;
             width: 100%;
-            background: rgba(13,13,13,0.95);
-            backdrop-filter: blur(12px);
-            z-index: 1000;
-            padding: 0.8rem 1.5rem;
+            background: rgba(10, 10, 15, 0.9);
+            padding: 0.8rem 2rem;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            border-bottom: 1px solid var(--accent);
+            z-index: 1000;
+            border-bottom: 1px solid var(--border);
         }
+
         .logo {
-            font-size: 1.3rem;
-            font-weight: 700;
+            font-size: 1.5rem;
+            font-weight: 800;
             color: var(--accent);
             letter-spacing: 2px;
             text-transform: uppercase;
         }
-        .nav-links {
+
+        .user-profile {
             display: flex;
+            align-items: center;
+            gap: 1rem;
+            color: var(--muted);
+        }
+
+        .user-profile img {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+        }
+
+        .user-profile span {
+            font-weight: 600;
+        }
+
+        .minimize-btn, .maximize-btn {
+            background: none;
+            border: none;
+            color: var(--muted);
+            cursor: pointer;
+            font-size: 1.2rem;
+        }
+
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 250px;
+            height: 100vh;
+            background: #0d0d14;
+            padding: 1.5rem 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            z-index: 900;
+        }
+
+        .sidebar-item {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            color: var(--muted);
+            text-decoration: none;
+            padding: 0.5rem 0;
+            border-radius: 6px;
+            transition: 0.3s;
+        }
+
+        .sidebar-item:hover {
+            background: var(--card-bg);
+        }
+
+        .sidebar-item.active {
+            background: var(--accent);
+            color: white;
+        }
+
+        .sidebar-item i {
+            font-size: 1.2rem;
+        }
+
+        .main-content {
+            flex: 1;
+            padding: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .tab-header {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .tab {
+            background: var(--card-bg);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            color: var(--muted);
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .tab.active {
+            background: var(--accent);
+            color: white;
+        }
+
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        .mods-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
             gap: 1.5rem;
         }
-        .nav-links a {
-            color: var(--fg);
+
+        .mod-card {
+            background: var(--card-bg);
+            padding: 1.5rem;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            transition: 0.3s;
+        }
+
+        .mod-card:hover {
+            box-shadow: 0 0 15px rgba(255, 0, 255, 0.2);
+            transform: translateY(-3px);
+        }
+
+        .mod-card h3 {
+            color: var(--accent);
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .mod-card p {
+            color: var(--muted);
             font-size: 0.8rem;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            transition: 0.3s;
-            position: relative;
+            margin-bottom: 0.8rem;
         }
-        .nav-links a::after {
-            content: '';
-            position: absolute;
-            bottom: -3px;
-            width: 0;
-            height: 2px;
-            background: var(--accent);
-            transition: 0.3s;
-        }
-        .nav-links a:hover {
-            color: var(--accent-hover);
-        }
-        .nav-links a:hover::after { width: 100%; }
 
-        /* ---------- Hero & Cherry Tree ---------- */
-        .hero {
-            min-height: 100vh;
+        .mod-card .download {
             display: flex;
             align-items: center;
-            justify-content: center;
-            position: relative;
-            padding: 6rem 1.5rem 2rem;
-            background: linear-gradient(135deg, #0b0b11 0%, #1a0a3d 100%);
-        }
-        .hero h1 {
-            font-size: 3.2rem;
-            font-weight: 700;
-            color: var(--fg);
-            text-transform: uppercase;
-            letter-spacing: 3px;
-            margin-bottom: 1rem;
-        }
-        .hero p {
-            font-size: 1rem;
-            color: #aaa;
-            max-width: 560px;
-            text-align: center;
-            margin-bottom: 2rem;
+            gap: 0.5rem;
+            color: var(--accent);
         }
 
-        /* Cherry Tree (SVG + CSS animation) */
-        .cherry-tree {
-            position: absolute;
-            left: 5%;
-            top: 30%;
-            width: 150px;
-            height: 240px;
-            pointer-events: none;
-        }
-        .cherry-tree svg {
-            width: 100%;
-            height: 100%;
-            animation: rotateTrunk 22s linear infinite;
-        }
-        @keyframes rotateTrunk {
-            from { transform: rotate(0deg); }
-            to { transform: rotate(360deg); }
-        }
-        .petal {
-            position: absolute;
-            width: 8px; height: 8px;
-            background: #FFB6C1; border-radius: 50%;
-            animation: fall 6s linear infinite;
-        }
-        @keyframes fall {
-            from { transform: translateY(-100px) rotate(0deg); opacity: 1; }
-            to { transform: translateY(300px) rotate(360deg); opacity: 0; }
-        }
-        .cherry-tree svg .stem { stroke: var(--minecraft-brown); stroke-width: 5; fill: none; }
-
-        /* Responsive cherry tree */
-        @media (max-width: 600px) {
-            .cherry-tree { width: 100px; top: 20%; left: 3%; }
-        }
-
-        /* ---------- Sections ---------- */
-        .section {
-            min-height: 100vh;
-            padding: 3rem 1.5rem;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-        .section:nth-child(even) { background: var(--card); }
-        .section h2 {
-            font-size: 2rem;
-            text-transform: uppercase;
-            letter-spacing: 2px;
-            margin-bottom: 1.5rem;
-            position: relative;
-            display: inline-block;
-        }
-        .section h2::after {
-            content: '';
-            position: absolute;
-            bottom: -6px;
-            left: 0;
-            width: 30px;
-            height: 2px;
+        .mod-card .download button {
             background: var(--accent);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 600;
         }
 
-        /* ---------- Scroll-Triggered Animations ---------- */
-        .animate-on-scroll {
-            opacity: 0;
-            transform: translateY(25px);
-            transition: opacity 0.5s ease, transform 0.5s ease;
-        }
-        @supports (animation-timeline: block) {
-            .animate-on-scroll {
-                animation: fadeInUp 1s forwards;
-                animation-timeline: scroll;
-                animation-range: 0% 55%;
-            }
-        }
-        @keyframes fadeInUp {
-            from { opacity: 0; transform: translateY(25px); }
-            to { opacity: 1; transform: translateY(0); }
+        .mod-card .installed {
+            background: #2ecc71;
+            color: white;
         }
 
-        /* ---------- Services Grid (Responsive) ---------- */
-        .services-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-            gap: 1.3rem;
-            max-width: 960px;
-            width: 100%;
+        .skin-section {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
         }
-        .service-card {
-            background: var(--card);
-            padding: 1.3rem 1.5rem;
-            border-radius: 8px;
-            border: 1px solid var(--accent);
-            transition: 0.3s;
+
+        .skin-preview {
+            width: 200px;
+            height: 300px;
+            background: #1a1a24;
+            border-radius: 10px;
             position: relative;
             overflow: hidden;
         }
-        .service-card:hover {
-            box-shadow: 0 0 20px rgba(255,193,7,0.25);
-            transform: translateY(-4px);
-        }
-        .service-card h3 {
-            font-size: 0.85rem;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            margin-bottom: 0.5rem;
-            color: var(--accent);
-        }
-        .service-card p {
-            font-size: 0.75rem;
-            color: #bbb;
-            margin: 0;
+
+        .character {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
 
-        /* ---------- Other Sections (Minimal) ---------- */
-        .grid-2col { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; max-width: 900px; margin: 0 auto; }
-        .grid-2col div { background: var(--card); padding: 1rem; border-radius: 6px; border: 1px solid var(--accent); }
+        .skin-options {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
 
-        /* ---------- Footer ---------- */
-        .footer {
+        .skin-option {
+            background: var(--card-bg);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .skin-option.active {
+            background: var(--accent);
+            color: white;
+        }
+
+        .import-skin {
+            width: 100%;
+            height: 200px;
+            background: #1a1a24;
+            border: 2px dashed var(--accent);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .import-skin:hover {
+            background: #222;
+        }
+
+        .curated-presets {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .preset-card {
+            background: var(--card-bg);
+            padding: 1rem;
+            border-radius: 8px;
             text-align: center;
-            padding: 1.5rem;
-            background: var(--dark);
-            color: #666;
-            font-size: 0.75rem;
+            transition: 0.3s;
+        }
+
+        .preset-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .preset-card img {
+            width: 50px;
+            height: 50px;
+            margin-bottom: 0.5rem;
+        }
+
+        .console-section {
+            background: var(--card-bg);
+            padding: 2rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+        }
+
+        .console-logs {
+            max-height: 400px;
+            overflow-y: auto;
+            padding: 1rem;
+            background: #0d0d14;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            color: #ccc;
+            font-size: 0.9rem;
+        }
+
+        .console-input {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .console-input input {
+            flex: 1;
+            padding: 0.8rem;
+            border: none;
+            border-radius: 4px;
+            background: #0d0d14;
+            color: var(--text);
+            font-size: 0.9rem;
+        }
+
+        .console-input button {
+            padding: 0.8rem 1.5rem;
+            background: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .settings-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+        }
+
+        .settings-categories {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .settings-category {
+            background: var(--card-bg);
+            padding: 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .settings-category:hover {
+            background: var(--accent);
+            color: white;
+        }
+
+        .theme-presets {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+        }
+
+        .theme-card {
+            background: var(--card-bg);
+            padding: 1rem;
+            border-radius: 8px;
+            text-align: center;
+            transition: 0.3s;
+        }
+
+        .theme-card:hover {
+            transform: scale(1.02);
+        }
+
+        .theme-color-dots {
+            display: flex;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .slider-container {
+            margin: 1.5rem 0;
+        }
+
+        .slider {
+            width: 100%;
+            margin: 0.5rem 0;
+        }
+
+        .toggle-enabled {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            background: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            margin-top: 1rem;
+        }
+
+        footer {
+            text-align: center;
+            padding: 2rem;
+            color: var(--muted);
+            font-size: 0.85rem;
             margin-top: auto;
         }
     </style>
 </head>
 <body>
 
-    <!-- ---------- Navigation ---------- -->
-    <nav>
-        <div class="logo">MCHost</div>
-        <ul class="nav-links">
-            <li><a href="#home">Home</a></li>
-            <li><a href="#services">Services</a></li>
-            <li><a href="#minecraft">Minecraft</a></li>
-            <li><a href="#vps">VPS</a></li>
-            <li><a href="#pricing">Pricing</a></li>
-            <li><a href="#blog">Blog</a></li>
-            <li><a href="#guides">Guides</a></li>
-            <li><a href="#login" style="color: var(--accent); font-weight: 700;">Log in</a></li>
-            <li><a href="#discord" style="color: var(--green);">Join Discord</a></li>
-        </ul>
+    <header>
+        <div class="logo">RGSMT</div>
+        <div class="user-profile">
+            <img src="https://via.placeholder.com/30" alt="User Avatar">
+            <span>its_gyan</span>
+        </div>
+        <button class="minimize-btn">-</button>
+        <button class="maximize-btn">+</button>
+    </header>
+
+    <nav class="sidebar">
+        <a href="#" class="sidebar-item active" id="mods">
+            <i>📦</i>
+            Mods & Content
+        </a>
+        <a href="#" class="sidebar-item" id="skin">
+            <i>👕</i>
+            Skin & Cape
+        </a>
+        <a href="#" class="sidebar-item" id="denoise">
+            <i>🌊</i>
+            Denoise
+        </a>
+        <a href="#" class="sidebar-item" id="console">
+            <i>💻</i>
+            Console
+        </a>
+        <a href="#" class="sidebar-item" id="friends">
+            <i>👥</i>
+            Friends
+        </a>
+        <a href="#" class="sidebar-item" id="accounts">
+            <i>👥</i>
+            Accounts
+        </a>
+        <a href="#" class="sidebar-item" id="settings">
+            <i>⚙️</i>
+            Settings
+        </a>
     </nav>
 
-    <!-- ---------- Hero Section ---------- -->
-    <section class="hero" id="home">
-        <div class="cherry-tree">
-            <svg viewBox="0 0 200 300">
-                <path d="M100 280 Q100 200 100 120 L100 280 Z" fill="#8B4513"/>
-                <circle cx="50" cy="150" r="10" fill="#FFB6C1"/>
-                <circle cx="150" cy="120" r="10" fill="#FFB6C1"/>
-                <circle cx="30" cy="100" r="8" fill="#FFB6C1"/>
-                <circle cx="170" cy="100" r="8" fill="#FFB6C1"/>
-                <circle cx="20" cy="60" r="6" fill="#FFB6C1"/>
-                <circle cx="180" cy="60" r="6" fill="#FFB6C1"/>
-                <circle cx="40" cy="30" r="5" fill="#FFB6C1"/>
-                <circle cx="160" cy="30" r="5" fill="#FFB6C1"/>
-                <circle cx="60" cy="10" r="4" fill="#FFB6C1"/>
-                <circle cx="140" cy="10" r="4" fill="#FFB6C1"/>
-                <circle cx="80" cy="40" r="3" fill="#FFB6C1"/>
-                <circle cx="120" cy="40" r="3" fill="#FFB6C1"/>
-                <circle cx="100" cy="20" r="2" fill="#FFB6C1"/>
-                <line x1="100" y1="280" x2="100" y2="260" stroke="#8B4513" stroke-width="5"/>
-            </svg>
-        </div>
-        <div>
-            <h1>Premium Minecraft Server Hosting</h1>
-            <p>Lag-free gameplay, instant setup, 24/7 support, and a global network of SSD servers.</p>
-            <a href="#services" class="btn">Get Started</a>
-        </div>
-    </section>
+    <main class="main-content">
+        <!-- MODS SECTION -->
+        <section class="section active" id="mods-section">
+            <div class="tab-header">
+                <div class="tab active" data-tab="mods">MODS</div>
+                <div class="tab" data-tab="shaders">SHADERS</div>
+                <div class="tab" data-tab="resource">RESOURCE PACKS</div>
+                <div class="tab" data-tab="datapacks">DATAPACKS</div>
+                <div class="tab" data-tab="modpacks">MODPACKS</div>
+            </div>
+            
+            <div class="search-bar">
+                <input type="text" placeholder="Search mods for Minecraft 26.1 (26.1)...">
+                <button class="btn-locked" title="Locked to 26.1 (26.1)">Locked to 26.1 (26.1)</button>
+                <select class="sort-dropdown">
+                    <option>Most Downloads</option>
+                    <option>Recently Updated</option>
+                </select>
+            </div>
 
-    <!-- ---------- Services Section (Your Exact List) ---------- -->
-    <section class="section" id="services">
-        <div>
-            <h2>Our Services</h2>
-            <p style="max-width:600px; text-align:center; margin-bottom:2rem; color:#bbb;">
-                We provide high-performance, secure, and affordable hosting solutions for gamers, developers, and businesses.
-            </p>
-            <div class="services-grid">
-                <!-- 1 -->
-                <div class="service-card animate-on-scroll">
-                    <h3>Minecraft Hosting</h3>
-                    <p>Java servers from ₹20/month. Bedrock available by request.</p>
+            <div class="mods-grid">
+                <!-- Mod Card 1 -->
+                <div class="mod-card">
+                    <h3>Fabric API</h3>
+                    <p>Lightweight and modular API providing common hooks and intercompatibility measures utilized by the Fabric...</h3>
+                    <div class="download">
+                        <span>302.2K dl</span>
+                        <button>INSTALL</button>
+                    </div>
                 </div>
-                <!-- 2 -->
-                <div class="service-card animate-on-scroll">
-                    <h3>Minecraft DDoS</h3>
-                    <p>Minecraft DDoS plans with protected server allocations.</p>
+
+                <!-- Mod Card 2 -->
+                <div class="mod-card installed">
+                    <h3>Sodium</h3>
+                    <p>A high-performance rendering engine replacement for Minecraft that greatly improves frame rates and reduces...</h3>
+                    <div class="download">
+                        <span>255.2K dl</span>
+                        <button disabled>Installed</button>
+                    </div>
                 </div>
-                <!-- 3 -->
-                <div class="service-card animate-on-scroll">
-                    <h3>Bot Hosting</h3>
-                    <p>Premium and high-performance Discord bot plans.</p>
+
+                <!-- Mod Card 3 -->
+                <div class="mod-card installed">
+                    <h3>Iris Shaders</h3>
+                    <p>A modern shader pack loader for Minecraft intended to be compatible with existing Optifine shader packs.</p>
+                    <div class="download">
+                        <span>202.8K dl</span>
+                        <button disabled>Installed</button>
+                    </div>
                 </div>
-                <!-- 4 -->
-                <div class="service-card animate-on-scroll">
-                    <h3>Dedicated Lavalink</h3>
-                    <p>Managed audio hosting on Ryzen 9 9950X.</p>
+
+                <!-- Mod Card 4 -->
+                <div class="mod-card">
+                    <h3>Entity Culling</h3>
+                    <p>Using async path-tracing to hide Block/Entities that are not visible.</p>
+                    <div class="download">
+                        <span>199.8K dl</span>
+                        <button>INSTALL</button>
+                    </div>
                 </div>
-                <!-- 5 -->
-                <div class="service-card animate-on-scroll">
-                    <h3>VPS Hosting</h3>
-                    <p>Intel/EPYC in Mumbai or Noida; Ryzen in Delhi.</p>
+
+                <!-- Mod Card 5 -->
+                <div class="mod-card">
+                    <h3>Cloth Config API</h3>
+                    <p>Configuration Library for Minecraft Mods</p>
+                    <div class="download">
+                        <span>194.8K dl</span>
+                        <button>INSTALL</button>
+                    </div>
                 </div>
-                <!-- 6 -->
-                <div class="service-card animate-on-scroll">
-                    <h3>Windows VPS (RDP)</h3>
-                    <p>Windows Remote Desktop with administrator access.</p>
-                </div>
-                <!-- 7 -->
-                <div class="service-card animate-on-scroll">
-                    <h3>VDS Hosting</h3>
-                    <p>Dedicated CPU cores, yours alone, for steady speed.</p>
-                </div>
-                <!-- 8 -->
-                <div class="service-card animate-on-scroll">
-                    <h3>Dedicated Servers</h3>
-                    <p>Intel Xeon hardware with three configurations.</p>
-                </div>
-                <!-- 9 -->
-                <div class="service-card animate-on-scroll">
-                    <h3>Network DDoS</h3>
-                    <p>DDoS protection for Mumbai and Noida deployments.</p>
+
+                <!-- Mod Card 5 -->
+                <div class="mod-card installed">
+                    <h3>FerriteCore</h3>
+                    <p>Memory usage optimizations</p>
+                    <div class="download">
+                        <span>175.4K dl</span>
+                        <button disabled>Installed</button>
+                    </div>
                 </div>
             </div>
-        </div>
-    </section>
+        </section>
 
-    <!-- ---------- Other Sections (Kept minimal but functional) ---------- -->
-    <section class="section" id="minecraft">
-        <div>
-            <h2>Minecraft Hosting</h2>
-            <p style="max-width:500px; text-align:center; color:#bbb;">
-                Vanilla, Spigot, Paper, and modded servers. Instant deployment, 99.9% uptime, DDoS protected.
-            </p>
-            <div class="grid-2col">
-                <div>1.8k+ Servers</div><div>1ms Tick Rate</div>
-                <div>Modded Ready</div><div>DDoS Protected</div>
+        <!-- SKIN SECTION -->
+        <section class="section" id="skin-section" style="display: none;">
+            <h2>Skin & Cape Customizer</h2>
+            <p>Choose from 18 bundled skins or upload your own PNG. Presets work offline; modded profiles can load your saved skin in game.</p>
+
+            <div class="skin-options">
+                <div class="skin-option active" data-type="classic">Classic (4px)</div>
+                <div class="skin-option" data-type="slim">Slim / Alex (3px)</div>
+                <div class="skin-option" data-type="idle">IDLE</div>
+                <div class="skin-option" data-type="walk">WALK</div>
+                <div class="skin-option" data-type="run">RUN</div>
             </div>
-        </div>
-    </section>
 
-    <section class="section" id="vps">
-        <div>
-            <h2>VPS &amp; Dedicated</h2>
-            <p style="max-width:500px; text-align:center; color:#bbb;">
-                Intel, EPYC, and Ryzen options across Delhi, Mumbai, and Noida. Full root access, instant activation.
-            </p>
-            <div class="grid-2col">
-                <div>Windows RDP</div><div>Linux SSH</div>
-                <div>1Gbps Port</div><div>Choice of OS</div>
+            <div class="skin-preview">
+                <div class="character">
+                    <!-- Character model placeholder -->
+                </div>
             </div>
-        </div>
-    </section>
 
-    <section class="section" id="pricing">
-        <div>
-            <h2>Pricing Plans</h2>
-            <p style="max-width:500px; text-align:center; color:#bbb;">
-                Simple, transparent pricing. No hidden fees. Monthly or annual billing.
-            </p>
-            <div class="grid-2col">
-                <div>Starter ₹4.99/mo</div><div>Pro ₹9.99/mo</div>
-                <div>Elite ₹19.99/mo</div><div>Custom</div>
+            <div class="import-skin">
+                Choose Skin File (.PNG)
+                <br>
+                Drag and drop 64x64 skin textures file
             </div>
-        </div>
-    </section>
 
-    <section class="section" id="blog">
-        <div>
-            <h2>Blog &amp; Guides</h2>
-            <p style="max-width:500px; text-align:center; color:#bbb;">
-                Minecraft tips, server optimizations, and hosting news. Community-driven articles to help you get the most out of your server.
-            </p>
-            <div class="grid-2col">
-                <div>World Edit Basics</div><div>Performance Tweaks</div>
-                <div>Plugin Reviews</div><div>Mod Installation</div>
+            <div class="curated-presets">
+                <div class="preset-card">
+                    <img src="https://via.placeholder.com/50" alt="Victus Cyber Knight">
+                    <h4>Victus Cyber Knight</h4>
+                    <p>Default Model</p>
+                </div>
+                <div class="preset-card">
+                    <img src="https://via.placeholder.com/50" alt="Neon Hunter">
+                    <h4>Neon Hunter</h4>
+                    <p>Slim Model</p>
+                </div>
+                <div class="preset-card">
+                    <img src="https://via.placeholder.com/50" alt="Void Assassin">
+                    <h4>Void Assassin</h4>
+                    <p>Default Model</p>
+                </div>
+                <div class="preset-card">
+                    <img src="https://via.placeholder.com/50" alt="Modern Steve">
+                    <h4>Modern Steve</h4>
+                    <p>Default Model</p>
+                </div>
+                <div class="preset-card">
+                    <img src="https://via.placeholder.com/50" alt="Modern Alex">
+                    <h4>Modern Alex</h4>
+                    <p>Slim Model</p>
+                </div>
+                <div class="preset-card">
+                    <img src="https://via.placeholder.com/50" alt="Ember Warrior">
+                    <h4>Ember Warrior</h4>
+                    <p>Default Model</p>
+                </div>
+                <div class="preset-card">
+                    <img src="https://via.placeholder.com/50" alt="Frost Guardian">
+                    <h4>Frost Guardian</h4>
+                    <p>Default Model</p>
+                </div>
+                <div class="preset-card">
+                    <img src="https://via.placeholder.com/50" alt="Forest Ranger">
+                    <h4>Forest Ranger</h4>
+                    <p>Default Model</p>
+                </div>
             </div>
-        </div>
-    </section>
+        </section>
 
-    <section class="section" id="guides">
-        <div>
-            <h2>Comprehensive Guides</h2>
-            <p style="max-width:500px; text-align:center; color:#bbb;">
-                Step-by-step guides from setting up your first server to advanced configuration and security.
-            </p>
-            <div class="grid-2col">
-                <div>Beginner's Guide</div><div>Plugin Development</div>
-                <div>Network Setup</div><div>Security Tips</div>
+        <!-- CONSOLE SECTION -->
+        <section class="section" id="console-section" style="display: none;">
+            <h2>Minecraft Console</h2>
+            <p>Real-time launch pipeline & game runtime logs</p>
+            
+            <div class="console-logs">
+                [1:31:00 PM] LAUNCHER VictusClient Core v1.0.0 initialized successfully.<br>
+                [1:31:00 PM] INFO Hardware acceleration enabled. Glassmorphism compositor ready.
             </div>
-        </div>
-    </section>
 
-    <section class="section" id="login">
-        <div>
-            <h2>Log in</h2>
-            <p style="max-width:480px; text-align:center; color:#bbb;">
-                Access your dashboard to manage servers, view billing, and adjust settings.
-            </p>
-            <div style="background:var(--card); padding:1.5rem; border-radius:8px; max-width:380px; margin:1rem auto auto; border:1px solid var(--accent); text-align:center;">
-                <input placeholder="Username" style="width:100%; padding:0.6rem; margin:0.4rem 0; background:var(--bg); border:none; color:var(--fg); font-family:inherit;" />
-                <input placeholder="Password" style="width:100%; padding:0.6rem; margin:0.4rem 0; background:var(--bg); border:none; color:var(--fg); font-family:inherit;" />
-                <button class="btn" style="width:100%; padding:0.6rem; margin-top:0.8rem;">Sign In</button>
+            <div class="console-input">
+                <input type="text" placeholder="Enter launcher or minecraft command (e.g. /help, /gc, /clear)...">
+                <button>SEND</button>
             </div>
-        </div>
-    </section>
+        </section>
 
-    <section class="section" id="discord">
-        <div>
-            <h2>Join Discord</h2>
-            <p style="max-width:480px; text-align:center; color:#bbb;">
-                Connect with our community, get support, and stay updated on events and announcements.
-            </p>
-            <div style="background:var(--card); padding:1.5rem; border-radius:8px; max-width:380px; margin:1rem auto auto; border:1px solid var(--green); text-align:center;">
-                <a href="https://discord.gg/invite" target="_blank" style="color:var(--green); font-family:'Orbitron',sans-serif; font-size:0.9rem; text-transform:uppercase; letter-spacing:2px; display:inline-block; margin-top:0.5rem;">Discord.gg/MCHost</a>
+        <!-- ACCOUNTS SECTION -->
+        <section class="section" id="accounts-section" style="display: none;">
+            <h2>Your Accounts</h2>
+            <p>1 account connected to this launcher</p>
+            
+            <div class="search-bar">
+                <input type="text" placeholder="Search accounts...">
             </div>
-        </div>
-    </section>
+            
+            <div class="accounts-list">
+                <div class="account-card">
+                    <img src="https://via.placeholder.com/50" alt="Profile Picture">
+                    <h4>its_gyan</h4>
+                    <span class="status offline">OFFLINE</span>
+                    <div class="profile-check">
+                        <span class="active-check">Active Profile</span>
+                    </div>
+                </div>
+            </div>
+            
+            <button class="btn-add" style="margin-top: 1rem; background: var(--accent); color: white; border: none; padding: 0.8rem 1.5rem; border-radius: 4px;">+ Add Account</button>
+        </section>
 
-    <!-- ---------- Footer ---------- -->
-    <footer class="footer">
-        <p>2024 MCHost • Premium Minecraft Server Hosting • Powered by Innovation</p>
+        <!-- SETTINGS SECTION -->
+        <section class="section" id="settings-section" style="display: none;">
+            <h2>Settings</h2>
+            <p>Configure appearance, performance, Java runtimes, and launcher behavior</p>
+
+            <div class="settings-categories">
+                <div class="settings-category active" data-section="appearance">Appearance & Theme</div>
+                <div class="settings-category" data-section="discord">Discord Presence</div>
+                <div class="settings-category" data-section="general">General</div>
+                <div class="settings-category" data-section="minecraft">Minecraft Defaults</div>
+                <div class="settings-category" data-section="java">Java Runtime</div>
+                <div class="settings-category" data-section="downloads">Downloads & Cache</div>
+                <div class="settings-category" data-section="about">About Launcher</div>
+            </div>
+
+            <div class="settings-content">
+                <div class="theme-presets">
+                    <div class="theme-card">
+                        <div class="theme-color-dots">
+                            <span class="dot" style="background: #ff6b6b;"></span>
+                            <span class="dot" style="background: #4ecdc4;"></span>
+                        </div>
+                        <h3>Bubblegum</h3>
+                    </div>
+                    <div class="theme-card">
+                        <div class="theme-color-dots">
+                            <span class="dot" style="background: #7b1fa2;"></span>
+                            <span class="dot" style="background: #6a1b9a;"></span>
+                        </div>
+                        <h3>Victus Purple</h3>
+                    </div>
+                    <div class="theme-card">
+                        <div class="theme-color-dots">
+                            <span class="dot" style="background: #03a9f4;"></span>
+                            <span class="dot" style="background: #00bcd4;"></span>
+                        </div>
+                        <h3>Midnight Blue</h3>
+                    </div>
+                    <div class="theme-card">
+                        <div class="theme-color-dots">
+                            <span class="dot" style="background: #e53935;"></span>
+                            <span class="dot" style="background: #ff9800;"></span>
+                        </div>
+                        <h3>Crimson</h3>
+                    </div>
+                    <div class="theme-card">
+                        <div class="theme-color-dots">
+                            <span class="dot" style="background: #43a047;"></span>
+                            <span class="dot" style="background: #00bfa5;"></span>
+                        </div>
+                        <h3>Emerald</h3>
+                    </div>
+                    <div class="theme-card">
+                        <div class="theme-color-dots">
+                            <span class="dot" style="background: #0097a7;"></span>
+                            <span class="dot" style="background: #00acc1;"></span>
+                        </div>
+                        <h3>Cyan</h3>
+                    </div>
+                    <div class="theme-card">
+                        <div class="theme-color-dots">
+                            <span class="dot" style="background: #fdd835;"></span>
+                            <span class="dot" style="background: #ff8f00;"></span>
+                        </div>
+                        <h3>Sunset</h3>
+                    </div>
+                    <div class="theme-card">
+                        <div class="theme-color-dots">
+                            <span class="dot" style="background: #212121;"></span>
+                            <span class="dot" style="background: #757575;"></span>
+                        </div>
+                        <h3>Monochrome</h3>
+                    </div>
+                </div>
+
+                <div class="launcher-appearance">
+                    <h3>Launcher Background Wallpaper URL</h3>
+                    <input type="text" placeholder="https://example.com/custom-wallpaper.png...">
+                    
+                    <div class="slider-container">
+                        <label>Wallpaper Opacity</label>
+                        <input type="range" min="0" max="100" value="40" class="slider">
+                        <span>40%</span>
+                    </div>
+
+                    <div class="slider-container">
+                        <label>Accent Glow Intensity</label>
+                        <input type="range" min="0" max="100" value="35" class="slider">
+                        <span>35%</span>
+                    </div>
+
+                    <div class="fluid-ui">
+                        <h3>Fluid UI Animations</h3>
+                        <p>Spring transitions & grow pulses</p>
+                        <button class="toggle-enabled">ENABLED</button>
+                    </div>
+
+                    <div class="cursor-magnetism">
+                        <h3>Cursor Particle Magnetism</h3>
+                        <p>Attracts floating particles to cursor with accent glow</p>
+                        <button class="toggle-enabled">ENABLED</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>2024 RGSMT Hosting • Minecraft • VPS • RDP • India • <a href="#" style="color: var(--accent);">Discord.gg/RGSM</a></p>
     </footer>
+
+    <script>
+        // Sidebar Navigation
+        const sidebarItems = document.querySelectorAll('.sidebar-item');
+        const mainContent = document.querySelector('.main-content');
+        const sections = document.querySelectorAll('.section');
+
+        sidebarItems.forEach(item => {
+            item.addEventListener('click', () => {
+                sidebarItems.forEach(i => i.classList.remove('active'));
+                item.classList.add('active');
+                
+                // Hide all sections
+                sections.forEach(section => section.classList.remove('active'));
+                
+                // Show corresponding section
+                const sectionId = item.id + '-section';
+                const section = document.getElementById(sectionId);
+                if (section) section.classList.add('active');
+            });
+        });
+
+        // Tab Navigation (Mods Section)
+        const modTabs = document.querySelectorAll('.tab');
+        const modsGrid = document.querySelector('.mods-grid');
+        
+        modTabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                modTabs.forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                
+                // Here you would load different content based on tab
+                // For now, we just keep the current mods grid
+            });
+        });
+
+        // Settings Categories
+        const settingsCategories = document.querySelectorAll('.settings-category');
+        const settingsContent = document.querySelector('.settings-content');
+
+        settingsCategories.forEach(category => {
+            category.addEventListener('click', () => {
+                settingsCategories.forEach(cat => cat.classList.remove('active'));
+                category.classList.add('active');
+                
+                // Update content based on category (simplified)
+                if (category.dataset.section === 'appearance') {
+                    settingsContent.innerHTML = `
+                        <div class="theme-presets">
+                            <!-- Theme cards -->
+                        </div>
+                        <div class="launcher-appearance">
+                            <!-- Settings -->
+                        </div>
+                    `;
+            });
+        });
+    </script>
 
 </body>
 </html>
