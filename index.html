@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MCHost | Premium Minecraft Server Hosting</title>
+    <style>
+        /* ---------- CSS Variables ---------- */
+        :root {
+            --bg: #0d0d0d;
+            --fg: #e0e0e0;
+            --accent: #FFC107;
+            --accent-hover: #FF5722;
+            --green: #4CAF50;
+            --card: #151515;
+            --minecraft-brown: #8B4513;
+            --dark: #111;
+        }
+
+        /* ---------- Reset & Base ---------- */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg);
+            color: var(--fg);
+            line-height: 1.6;
+        }
+        a { text-decoration: none; color: inherit; }
+        ul { list-style: none; }
+
+        /* ---------- Navigation ---------- */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background: rgba(13,13,13,0.95);
+            backdrop-filter: blur(12px);
+            z-index: 1000;
+            padding: 0.8rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--accent);
+        }
+        .logo {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--accent);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+        .nav-links {
+            display: flex;
+            gap: 1.5rem;
+        }
+        .nav-links a {
+            color: var(--fg);
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: 0.3s;
+            position: relative;
+        }
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -3px;
+            width: 0;
+            height: 2px;
+            background: var(--accent);
+            transition: 0.3s;
+        }
+        .nav-links a:hover {
+            color: var(--accent-hover);
+        }
+        .nav-links a:hover::after { width: 100%; }
+
+        /* ---------- Hero & Cherry Tree ---------- */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            padding: 6rem 1.5rem 2rem;
+            background: linear-gradient(135deg, #0b0b11 0%, #1a0a3d 100%);
+        }
+        .hero h1 {
+            font-size: 3.2rem;
+            font-weight: 700;
+            color: var(--fg);
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin-bottom: 1rem;
+        }
+        .hero p {
+            font-size: 1rem;
+            color: #aaa;
+            max-width: 560px;
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        /* Cherry Tree (SVG + CSS animation) */
+        .cherry-tree {
+            position: absolute;
+            left: 5%;
+            top: 30%;
+            width: 150px;
+            height: 240px;
+            pointer-events: none;
+        }
+        .cherry-tree svg {
+            width: 100%;
+            height: 100%;
+            animation: rotateTrunk 22s linear infinite;
+        }
+        @keyframes rotateTrunk {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .petal {
+            position: absolute;
+            width: 8px; height: 8px;
+            background: #FFB6C1; border-radius: 50%;
+            animation: fall 6s linear infinite;
+        }
+        @keyframes fall {
+            from { transform: translateY(-100px) rotate(0deg); opacity: 1; }
+            to { transform: translateY(300px) rotate(360deg); opacity: 0; }
+        }
+        .cherry-tree svg .stem { stroke: var(--minecraft-brown); stroke-width: 5; fill: none; }
+
+        /* Responsive cherry tree */
+        @media (max-width: 600px) {
+            .cherry-tree { width: 100px; top: 20%; left: 3%; }
+        }
+
+        /* ---------- Sections ---------- */
+        .section {
+            min-height: 100vh;
+            padding: 3rem 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .section:nth-child(even) { background: var(--card); }
+        .section h2 {
+            font-size: 2rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 1.5rem;
+            position: relative;
+            display: inline-block;
+        }
+        .section h2::after {
+            content: '';
+            position: absolute;
+            bottom: -6px;
+            left: 0;
+            width: 30px;
+            height: 2px;
+            background: var(--accent);
+        }
+
+        /* ---------- Scroll-Triggered Animations ---------- */
+        .animate-on-scroll {
+            opacity: 0;
+            transform: translateY(25px);
+            transition: opacity 0.5s ease, transform 0.5s ease;
+        }
+        @supports (animation-timeline: block) {
+            .animate-on-scroll {
+                animation: fadeInUp 1s forwards;
+                animation-timeline: scroll;
+                animation-range: 0% 55%;
+            }
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(25px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ---------- Services Grid (Responsive) ---------- */
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 1.3rem;
+            max-width: 960px;
+            width: 100%;
+        }
+        .service-card {
+            background: var(--card);
+            padding: 1.3rem 1.5rem;
+            border-radius: 8px;
+            border: 1px solid var(--accent);
+            transition: 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+        .service-card:hover {
+            box-shadow: 0 0 20px rgba(255,193,7,0.25);
+            transform: translateY(-4px);
+        }
+        .service-card h3 {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 0.5rem;
+            color: var(--accent);
+        }
+        .service-card p {
+            font-size: 0.75rem;
+            color: #bbb;
+            margin: 0;
+        }
+
+        /* ---------- Other Sections (Minimal) ---------- */
+        .grid-2col { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; max-width: 900px; margin: 0 auto; }
+        .grid-2col div { background: var(--card); padding: 1rem; border-radius: 6px; border: 1px solid var(--accent); }
+
+        /* ---------- Footer ---------- */
+        .footer {
+            text-align: center;
+            padding: 1.5rem;
+            background: var(--dark);
+            color: #666;
+            font-size: 0.75rem;
+            margin-top: auto;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ---------- Navigation ---------- -->
+    <nav>
+        <div class="logo">MCHost</div>
+        <ul class="nav-links">
+            <li><a href="#home">Home</a></li>
+            <li><a href="#services">Services</a></li>
+            <li><a href="#minecraft">Minecraft</a></li>
+            <li><a href="#vps">VPS</a></li>
+            <li><a href="#pricing">Pricing</a></li>
+            <li><a href="#blog">Blog</a></li>
+            <li><a href="#guides">Guides</a></li>
+            <li><a href="#login" style="color: var(--accent); font-weight: 700;">Log in</a></li>
+            <li><a href="#discord" style="color: var(--green);">Join Discord</a></li>
+        </ul>
+    </nav>
+
+    <!-- ---------- Hero Section ---------- -->
+    <section class="hero" id="home">
+        <div class="cherry-tree">
+            <svg viewBox="0 0 200 300">
+                <path d="M100 280 Q100 200 100 120 L100 280 Z" fill="#8B4513"/>
+                <circle cx="50" cy="150" r="10" fill="#FFB6C1"/>
+                <circle cx="150" cy="120" r="10" fill="#FFB6C1"/>
+                <circle cx="30" cy="100" r="8" fill="#FFB6C1"/>
+                <circle cx="170" cy="100" r="8" fill="#FFB6C1"/>
+                <circle cx="20" cy="60" r="6" fill="#FFB6C1"/>
+                <circle cx="180" cy="60" r="6" fill="#FFB6C1"/>
+                <circle cx="40" cy="30" r="5" fill="#FFB6C1"/>
+                <circle cx="160" cy="30" r="5" fill="#FFB6C1"/>
+                <circle cx="60" cy="10" r="4" fill="#FFB6C1"/>
+                <circle cx="140" cy="10" r="4" fill="#FFB6C1"/>
+                <circle cx="80" cy="40" r="3" fill="#FFB6C1"/>
+                <circle cx="120" cy="40" r="3" fill="#FFB6C1"/>
+                <circle cx="100" cy="20" r="2" fill="#FFB6C1"/>
+                <line x1="100" y1="280" x2="100" y2="260" stroke="#8B4513" stroke-width="5"/>
+            </svg>
+        </div>
+        <div>
+            <h1>Premium Minecraft Server Hosting</h1>
+            <p>Lag-free gameplay, instant setup, 24/7 support, and a global network of SSD servers.</p>
+            <a href="#services" class="btn">Get Started</a>
+        </div>
+    </section>
+
+    <!-- ---------- Services Section (Your Exact List) ---------- -->
+    <section class="section" id="services">
+        <div>
+            <h2>Our Services</h2>
+            <p style="max-width:600px; text-align:center; margin-bottom:2rem; color:#bbb;">
+                We provide high-performance, secure, and affordable hosting solutions for gamers, developers, and businesses.
+            </p>
+            <div class="services-grid">
+                <!-- 1 -->
+                <div class="service-card animate-on-scroll">
+                    <h3>Minecraft Hosting</h3>
+                    <p>Java servers from ₹20/month. Bedrock available by request.</p>
+                </div>
+                <!-- 2 -->
+                <div class="service-card animate-on-scroll">
+                    <h3>Minecraft DDoS</h3>
+                    <p>Minecraft DDoS plans with protected server allocations.</p>
+                </div>
+                <!-- 3 -->
+                <div class="service-card animate-on-scroll">
+                    <h3>Bot Hosting</h3>
+                    <p>Premium and high-performance Discord bot plans.</p>
+                </div>
+                <!-- 4 -->
+                <div class="service-card animate-on-scroll">
+                    <h3>Dedicated Lavalink</h3>
+                    <p>Managed audio hosting on Ryzen 9 9950X.</p>
+                </div>
+                <!-- 5 -->
+                <div class="service-card animate-on-scroll">
+                    <h3>VPS Hosting</h3>
+                    <p>Intel/EPYC in Mumbai or Noida; Ryzen in Delhi.</p>
+                </div>
+                <!-- 6 -->
+                <div class="service-card animate-on-scroll">
+                    <h3>Windows VPS (RDP)</h3>
+                    <p>Windows Remote Desktop with administrator access.</p>
+                </div>
+                <!-- 7 -->
+                <div class="service-card animate-on-scroll">
+                    <h3>VDS Hosting</h3>
+                    <p>Dedicated CPU cores, yours alone, for steady speed.</p>
+                </div>
+                <!-- 8 -->
+                <div class="service-card animate-on-scroll">
+                    <h3>Dedicated Servers</h3>
+                    <p>Intel Xeon hardware with three configurations.</p>
+                </div>
+                <!-- 9 -->
+                <div class="service-card animate-on-scroll">
+                    <h3>Network DDoS</h3>
+                    <p>DDoS protection for Mumbai and Noida deployments.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ---------- Other Sections (Kept minimal but functional) ---------- -->
+    <section class="section" id="minecraft">
+        <div>
+            <h2>Minecraft Hosting</h2>
+            <p style="max-width:500px; text-align:center; color:#bbb;">
+                Vanilla, Spigot, Paper, and modded servers. Instant deployment, 99.9% uptime, DDoS protected.
+            </p>
+            <div class="grid-2col">
+                <div>1.8k+ Servers</div><div>1ms Tick Rate</div>
+                <div>Modded Ready</div><div>DDoS Protected</div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section" id="vps">
+        <div>
+            <h2>VPS &amp; Dedicated</h2>
+            <p style="max-width:500px; text-align:center; color:#bbb;">
+                Intel, EPYC, and Ryzen options across Delhi, Mumbai, and Noida. Full root access, instant activation.
+            </p>
+            <div class="grid-2col">
+                <div>Windows RDP</div><div>Linux SSH</div>
+                <div>1Gbps Port</div><div>Choice of OS</div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section" id="pricing">
+        <div>
+            <h2>Pricing Plans</h2>
+            <p style="max-width:500px; text-align:center; color:#bbb;">
+                Simple, transparent pricing. No hidden fees. Monthly or annual billing.
+            </p>
+            <div class="grid-2col">
+                <div>Starter ₹4.99/mo</div><div>Pro ₹9.99/mo</div>
+                <div>Elite ₹19.99/mo</div><div>Custom</div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section" id="blog">
+        <div>
+            <h2>Blog &amp; Guides</h2>
+            <p style="max-width:500px; text-align:center; color:#bbb;">
+                Minecraft tips, server optimizations, and hosting news. Community-driven articles to help you get the most out of your server.
+            </p>
+            <div class="grid-2col">
+                <div>World Edit Basics</div><div>Performance Tweaks</div>
+                <div>Plugin Reviews</div><div>Mod Installation</div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section" id="guides">
+        <div>
+            <h2>Comprehensive Guides</h2>
+            <p style="max-width:500px; text-align:center; color:#bbb;">
+                Step-by-step guides from setting up your first server to advanced configuration and security.
+            </p>
+            <div class="grid-2col">
+                <div>Beginner's Guide</div><div>Plugin Development</div>
+                <div>Network Setup</div><div>Security Tips</div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section" id="login">
+        <div>
+            <h2>Log in</h2>
+            <p style="max-width:480px; text-align:center; color:#bbb;">
+                Access your dashboard to manage servers, view billing, and adjust settings.
+            </p>
+            <div style="background:var(--card); padding:1.5rem; border-radius:8px; max-width:380px; margin:1rem auto auto; border:1px solid var(--accent); text-align:center;">
+                <input placeholder="Username" style="width:100%; padding:0.6rem; margin:0.4rem 0; background:var(--bg); border:none; color:var(--fg); font-family:inherit;" />
+                <input placeholder="Password" style="width:100%; padding:0.6rem; margin:0.4rem 0; background:var(--bg); border:none; color:var(--fg); font-family:inherit;" />
+                <button class="btn" style="width:100%; padding:0.6rem; margin-top:0.8rem;">Sign In</button>
+            </div>
+        </div>
+    </section>
+
+    <section class="section" id="discord">
+        <div>
+            <h2>Join Discord</h2>
+            <p style="max-width:480px; text-align:center; color:#bbb;">
+                Connect with our community, get support, and stay updated on events and announcements.
+            </p>
+            <div style="background:var(--card); padding:1.5rem; border-radius:8px; max-width:380px; margin:1rem auto auto; border:1px solid var(--green); text-align:center;">
+                <a href="https://discord.gg/invite" target="_blank" style="color:var(--green); font-family:'Orbitron',sans-serif; font-size:0.9rem; text-transform:uppercase; letter-spacing:2px; display:inline-block; margin-top:0.5rem;">Discord.gg/MCHost</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ---------- Footer ---------- -->
+    <footer class="footer">
+        <p>2024 MCHost • Premium Minecraft Server Hosting • Powered by Innovation</p>
+    </footer>
+
+</body>
+</html>
