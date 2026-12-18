@@ -1,88 +1,366 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>MAST 3D EXPERIENCE</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;500;700&family=Syne:wght@800&display=swap" rel="stylesheet">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>MAST 3D EXPERIENCE</title>
+<style>
+  :root{--bg:#050508;--fg:#f0f0f5;--muted:#6b6b7a;--acc:#ff006e;--acc2:#00f5d4;--acc3:#ffbe0b;--card:rgba(15,15,22,0.7);--border:rgba(255,255,255,0.06);--font-display:'Syne',sans-serif;--font-ui:'Space Grotesk',sans-serif}
+  *{margin:0;padding:0;box-sizing:border-box}@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+  html{scroll-behavior:auto}body{background:var(--bg);color:var(--fg);font-family:var(--font-ui);overflow-x:hidden;line-height:1.6;-webkit-font-smoothing:antialiased}
+  #canvas-container{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none}
+  .ui-layer{position:relative;z-index:10;pointer-events:auto}
+  header{display:flex;justify-content:space-between;align-items:center;padding:1.5rem 3rem;border-bottom:1px solid var(--border);backdrop-filter:blur(20px);background:linear-gradient(180deg,rgba(5,5,8,0.9) 0%,transparent 100%)}
+  .brand{font-family:var(--font-display);font-weight:800;font-size:1.5rem;letter-spacing:-.02em;color:var(--fg)}.brand span{color:var(--acc)}
+  nav a{color:var(--muted);text-decoration:none;margin-left:2rem;font-size:.85rem;font-weight:500;transition:color .3s,transform .3s;position:relative}
+  nav a::after{content:'';position:absolute;bottom:-4px;left:0;width:0;height:2px;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .3s}
+  nav a:hover{color:var(--fg)}nav a:hover::after{width:100%}
+  .scroll-section{min-height:100vh;padding:6rem 3rem;display:flex;align-items:center;justify-content:center;position:relative}
+  .content{max-width:1100px;width:100%;opacity:0;transform:translateY(40px);transition:opacity 1.2s cubic-bezier(.16,1,.3,1),transform 1.2s cubic-bezier(.16,1,.3,1)}
+  .content.visible{opacity:1;transform:translateY(0)}
+  h1{font-family:var(--font-display);font-size:clamp(3rem,10vw,9rem);line-height:1.05;font-weight:800;letter-spacing:-.04em}
+  h1 .line{display:block;overflow:hidden}h1 .line span{display:block;transform:translateY(100%)}
+  h1 .highlight{color:transparent;-webkit-text-stroke:1px var(--fg);background:linear-gradient(135deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text}
+  .hero-sub{margin-top:1.5rem;color:var(--muted);font-size:1.1rem;max-width:500px;border-left:2px solid var(--acc);padding-left:1.5rem}
+  .scroll-indicator{position:absolute;bottom:3rem;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:.5rem;color:var(--muted);font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;animation:bounce 2s infinite}
+  .scroll-indicator svg{width:24px;height:24px;stroke:var(--acc);stroke-width:2;fill:none}@keyframes bounce{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(10px)}}
+  h2{font-family:var(--font-display);font-size:clamp(2rem,5vw,4rem);font-weight:800;display:flex;align-items:center;gap:1rem;margin-bottom:3rem}
+  h2 .num{color:var(--acc);font-family:var(--font-ui);font-size:.5em;font-weight:700;opacity:.5}.acc{color:var(--acc);font-style:italic}
+  .grid-2{display:grid;grid-template-columns:1fr 300px;gap:4rem;align-items:start}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
+  .stat{background:var(--card);border:1px solid var(--border);padding:1.5rem;border-radius:12px;text-align:center;backdrop-filter:blur(10px);transition:transform .3s,border-color .3s}
+  .stat:hover{transform:translateY(-5px);border-color:var(--acc)}
+  .stat strong{font-family:var(--font-display);font-size:2.5rem;color:var(--acc2);display:block;line-height:1}
+  .stat span{font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:.1em}
+  .projects{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem}
+  .proj-card{background:var(--card);border:1px solid var(--border);border-radius:16px;overflow:hidden;transition:transform .4s cubic-bezier(.16,1,.3,1),border-color .3s,box-shadow .4s;position:relative;transform-style:preserve-3d;perspective:1000px}
+  .proj-card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,var(--acc) 0%,var(--acc2) 100%);opacity:0;transition:opacity .4s;z-index:-1;border-radius:16px}
+  .proj-card:hover{transform:translateY(-10px) scale(1.01);border-color:transparent;box-shadow:0 30px 60px -15px rgba(255,0,110,.2)}
+  .proj-card:hover::before{opacity:.15}
+  .proj-media{height:180px;background:linear-gradient(135deg,#111 0%,#0a0a0f 100%);position:relative;overflow:hidden}
+  .proj-media::after{content:'';position:absolute;inset:-50%;background:conic-gradient(from 0deg,transparent,var(--acc),transparent 30%);animation:spin 4s linear infinite;opacity:0;transition:opacity .4s}
+  .proj-card:hover .proj-media::after{opacity:1}@keyframes spin{to{transform:rotate(360deg)}}
+  .proj-info{padding:1.5rem}.proj-info h3{font-family:var(--font-display);font-size:1.2rem;margin-bottom:.25rem}.proj-info p{font-size:.85rem;color:var(--muted)}
+  #contact .content{text-align:center}
+  .btn-glow{display:inline-block;margin-top:2rem;padding:1rem 2.5rem;background:transparent;border:1px solid var(--acc);color:var(--acc);font-family:var(--font-ui);font-weight:700;text-transform:uppercase;letter-spacing:.1em;text-decoration:none;border-radius:100px;position:relative;overflow:hidden;transition:color .4s,box-shadow .4s}
+  .btn-glow::before{content:'';position:absolute;inset:0;background:var(--acc);transform:translateX(-101%);transition:transform .4s cubic-bezier(.16,1,.3,1);z-index:-1}
+  .btn-glow:hover{color:var(--bg);box-shadow:0 0 30px var(--acc),0 0 60px var(--acc)}.btn-glow:hover::before{transform:translateX(0)}
+  footer{padding:2rem;text-align:center;color:var(--muted);font-size:.8rem;border-top:1px solid var(--border)}
+  @media(max-width:900px){.grid-2{grid-template-columns:1fr;gap:2rem}.projects{grid-template-columns:1fr}header,.scroll-section{padding-left:1.5rem;padding-right:1.5rem}}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;500;700&family=Syne:wght@800&display=swap" rel="stylesheet">
+
+<!-- Import Map for CDN Modules -->
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/",
+    "gsap": "https://cdn.jsdelivr.net/npm/gsap@3.12.5/index.js",
+    "gsap/ScrollTrigger": "https://cdn.jsdelivr.net/npm/gsap@3.12.5/ScrollTrigger.js"
+  }
+}
+</script>
 </head>
 <body>
-  <div id="canvas-container"></div>
+<div id="canvas-container"></div>
 
-  <!-- UI Layer -->
-  <header class="ui-layer">
-    <div class="brand">NEON<span>VERSE</span></div>
-    <nav>
-      <a href="#about" data-scroll>About</a>
-      <a href="#work" data-scroll>Work</a>
-      <a href="#contact" data-scroll>Contact</a>
-    </nav>
-  </header>
+<header class="ui-layer">
+  <div class="brand">NEON<span>VERSE</span></div>
+  <nav>
+    <a href="#about" data-scroll>About</a>
+    <a href="#work" data-scroll>Work</a>
+    <a href="#contact" data-scroll>Contact</a>
+  </nav>
+</header>
 
-  <main class="ui-layer">
-    <!-- Hero Section -->
-    <section id="hero" class="scroll-section">
-      <div class="content">
-        <h1 data-split><span class="line">ENTER THE</span> <span class="line highlight">NEONVERSE</span></h1>
-        <p class="hero-sub" data-reveal>Real-time WebGL • Custom Shaders • Post-FX • Scroll Magic</p>
-        <div class="scroll-indicator" data-reveal delay="0.8">
-          <span>SCROLL</span>
-          <svg viewBox="0 0 24 24"><path d="M12 4v16m8-8H4"/></svg>
+<main class="ui-layer">
+  <section id="hero" class="scroll-section">
+    <div class="content">
+      <h1><span class="line"><span>ENTER THE</span></span> <span class="line highlight"><span>NEONVERSE</span></span></h1>
+      <p class="hero-sub">Real-time WebGL • Custom Shaders • Post-FX • Scroll Magic</p>
+      <div class="scroll-indicator"><span>SCROLL</span><svg viewBox="0 0 24 24"><path d="M12 4v16m8-8H4"/></svg></div>
+    </div>
+  </section>
+
+  <section id="about" class="scroll-section">
+    <div class="content">
+      <h2><span class="num">01</span>PHILOSOPHY</h2>
+      <div class="grid-2">
+        <p>We don't just build websites. We craft <strong>immersive digital ecosystems</strong>. Every pixel is calculated. Every frame is rendered at 60fps. This is the intersection of <span class="acc">Art</span> and <span class="acc">Engineering</span>.</p>
+        <div class="stats">
+          <div class="stat"><strong>144</strong><span>Target FPS</span></div>
+          <div class="stat"><strong>0</strong><span>Jank Tolerance</span></div>
+          <div class="stat"><strong>∞</strong><span>Creativity</span></div>
         </div>
       </div>
-    </section>
+    </div>
+  </section>
 
-    <!-- About Section (Triggers 3D Transition) -->
-    <section id="about" class="scroll-section">
-      <div class="content">
-        <h2 data-reveal><span class="num">01</span>PHILOSOPHY</h2>
-        <div class="grid-2">
-          <p data-reveal>We don't just build websites. We craft **immersive digital ecosystems**. Every pixel is calculated. Every frame is rendered at 60fps. This is the intersection of <span class="acc">Art</span> and <span class="acc">Engineering</span>.</p>
-          <div class="stats" data-reveal>
-            <div class="stat"><strong>144<sup>Hz</sup></strong><span>Target FPS</span></div>
-            <div class="stat"><strong>0<sup>ms</sup></strong><span>Jank Tolerance</span></div>
-            <div class="stat"><strong>∞</strong><span>Creativity</span></div>
-          </div>
-        </div>
+  <section id="work" class="scroll-section">
+    <div class="content">
+      <h2><span class="num">02</span>ARTIFACTS</h2>
+      <div class="projects">
+        <div class="proj-card" data-tilt><div class="proj-media"></div><div class="proj-info"><h3>NEURAL INTERFACE</h3><p>Real-time EEG Visualization</p></div></div>
+        <div class="proj-card" data-tilt><div class="proj-media"></div><div class="proj-info"><h3>QUANTUM FLOW</h3><p>WebGPU Particle Simulation</p></div></div>
+        <div class="proj-card" data-tilt><div class="proj-media"></div><div class="proj-info"><h3>CYBER ARCHIVE</h3><p>Immersive Data Storytelling</p></div></div>
       </div>
-    </section>
+    </div>
+  </section>
 
-    <!-- Work Section (Another 3D State) -->
-    <section id="work" class="scroll-section">
-      <div class="content">
-        <h2 data-reveal><span class="num">02</span>ARTIFACTS</h2>
-        <div class="projects" data-reveal>
-          <div class="proj-card" data-tilt>
-            <div class="proj-media"></div>
-            <div class="proj-info"><h3>NEURAL INTERFACE</h3><p>Real-time EEG Visualization</p></div>
-          </div>
-          <div class="proj-card" data-tilt>
-            <div class="proj-media"></div>
-            <div class="proj-info"><h3>QUANTUM FLOW</h3><p>WebGPU Particle Simulation</p></div>
-          </div>
-          <div class="proj-card" data-tilt>
-            <div class="proj-media"></div>
-            <div class="proj-info"><h3>CYBER ARCHIVE</h3><p>Immersive Data Storytelling</p></div>
-          </div>
-        </div>
-      </div>
-    </section>
+  <section id="contact" class="scroll-section">
+    <div class="content">
+      <h2><span class="num">03</span>CONNECT</h2>
+      <p style="max-width:600px;margin:0 auto;text-align:center;">Ready to build something legendary?<br>Drop a signal. We respond in milliseconds.</p>
+      <a href="mailto:hello@neonverse.dev" class="btn-glow">INITIATE HANDSHAKE</a>
+    </div>
+  </section>
+</main>
 
-    <section id="contact" class="scroll-section">
-       <div class="content">
-        <h2 data-reveal><span class="num">03</span>CONNECT</h2>
-        <p data-reveal style="max-width: 600px; margin: 0 auto; text-align: center;">Ready to build something legendary? <br> Drop a signal. We respond in milliseconds.</p>
-        <a href="mailto:hello@neonverse.dev" class="btn-glow" data-reveal>INITIATE HANDSHAKE</a>
-       </div>
-    </section>
-  </main>
+<footer class="ui-layer"><p>Built with <span style="color:#ff006e">♥</span> using Three.js, GSAP & Custom Post-Processing</p></footer>
 
-  <footer class="ui-layer">
-    <p>Built with <span style="color: #ff006e">♥</span> using Three.js, GSAP & Post-Processing</p>
-  </footer>
+<script type="module">
+// ==========================================
+// 1. SHADERS (GLSL Strings)
+// ==========================================
+const heroVertex = `
+  varying vec2 vUv; varying vec3 vNormal; varying vec3 vWorldPos;
+  uniform float uTime; uniform float uMorphFactor; uniform float uNoiseScale; uniform float uDistortion;
+  // Simplex 3D Noise (by Ian McEwan, Ashima Arts)
+  vec3 mod289(vec3 x){return x-floor(x*(1.0/289.0))*289.0;}
+  vec4 mod289(vec4 x){return x-floor(x*(1.0/289.0))*289.0;}
+  vec4 permute(vec4 x){return mod289(((x*34.0)+1.0)*x*34.0);}
+  vec4 taylorInvSqrt(vec4 r){return 1.79284291400159-0.85373472095314*r;}
+  float snoise(vec3 v){const vec2 C=vec2(1.0/6.0,1.0/3.0);const vec4 D=vec4(0.0,0.5,1.0,2.0);vec3 i=floor(v+dot(v,C.yyy));vec3 x0=v-i+dot(i,C.xxx);vec3 g=step(x0.yzx,x0.xyz);vec3 l=1.0-g;vec3 i1=min(g.xyz,l.zxy);vec3 i2=max(g.xyz,l.zxy);vec3 x1=x0-i1+C.xxx;vec3 x2=x0-i2+C.yyy;vec3 x3=x0-D.yyy;i=mod289(i);vec4 p=permute(permute(permute(i.z+vec4(0.0,i1.z,i2.z,1.0))+i.y+vec4(0.0,i1.y,i2.y,1.0))+i.x+vec4(0.0,i1.x,i2.x,1.0));float n_=1.0/7.0;vec3 ns=n_*D.wyz-D.xzx;vec4 j=p-49.0*floor(p*ns.z*ns.z);vec4 x_=floor(j*ns.z);vec4 y_=floor(j-7.0*x_);vec4 x=x_*ns.x+ns.yyyy;vec4 y=y_*ns.x+ns.yyyy;vec4 h=1.0-abs(x)-abs(y);vec4 b0=x.xxyy+vec4(0.0,0.0,0.0,0.0);vec4 b1=y.xxyy;vec4 s0=floor(b0)*2.0+1.0;vec4 s1=floor(b1)*2.0+1.0;vec4 sh=-step(h,vec4(0.0));vec4 a0=b0.xzyw+s0.xzyw*sh.xxyy;vec4 a1=b1.xzyw+s1.xzyw*sh.xxyy;vec3 p0=vec3(a0.xy,h.x);vec3 p1=vec3(a0.zw,h.y);vec3 p2=vec3(a1.xy,h.z);vec3 p3=vec3(a1.zw,h.w);vec4 norm=taylorInvSqrt(vec4(dot(p0,p0),dot(p1,p1),dot(p2,p2),dot(p3,p3)));p0*=norm.x;p1*=norm.y;p2*=norm.z;p3*=norm.w;vec4 m=max(0.6-vec4(dot(x0,x0),dot(x1,x1),dot(x2,x2),dot(x3,x3)),0.0);m=m*m;return 42.0*dot(m*m,vec4(dot(p0,x0),dot(p1,x1),dot(p2,x2),dot(p3,x3)));}
+  void main(){
+    vUv=uv; vNormal=normalize(normalMatrix*normal);
+    vec3 pos=normalize(position)*1.5;
+    // Torus Knot Morph
+    float u=atan(position.z,position.x); float v=asin(position.y/length(position));
+    vec3 tkPos=vec3((1.0+0.4*cos(3.0*v))*cos(2.0*u),(1.0+0.4*cos(3.0*v))*sin(2.0*u),0.4*sin(3.0*v))*1.2;
+    // Noise Blob Morph
+    float n=snoise(vec3(position*0.8,uTime*0.15))*0.4; vec3 blobPos=normalize(position)*(1.5+n);
+    vec3 morphed=mix(pos,tkPos,smoothstep(0.0,0.5,uMorphFactor)); morphed=mix(morphed,blobPos,smoothstep(0.5,1.0,uMorphFactor));
+    float distort=snoise(morphed*uNoiseScale+uTime*0.2)*uDistortion; morphed+=normal*distort;
+    vWorldPos=(modelMatrix*vec4(morphed,1.0)).xyz; gl_Position=projectionMatrix*viewMatrix*vec4(vWorldPos,1.0);
+  }
+`;
 
-  <script type="module" src="/main.js"></script>
+const heroFragment = `
+  varying vec2 vUv; varying vec3 vNormal; varying vec3 vWorldPos;
+  uniform float uTime; uniform vec3 uCameraPos; uniform vec3 uColorA; uniform vec3 uColorB; uniform vec3 uColorC;
+  float fresnel(vec3 v,vec3 n,float p){return pow(1.0-max(dot(v,n),0.0),p);}
+  vec3 iridescence(float ndv,float th){vec3 c;c.r=sin(6.28*(th*1.5/650.0+ndv*0.1))*0.5+0.5;c.g=sin(6.28*(th*1.5/550.0+ndv*0.1))*0.5+0.5;c.b=sin(6.28*(th*1.5/450.0+ndv*0.1))*0.5+0.5;return c*(1.0-ndv)*2.0;}
+  // Noise for fragment detail
+  vec3 mod289(vec3 x){return x-floor(x*(1.0/289.0))*289.0;}vec4 mod289(vec4 x){return x-floor(x*(1.0/289.0))*289.0;}vec4 permute(vec4 x){return mod289(((x*34.0)+1.0)*x*34.0);}vec4 taylorInvSqrt(vec4 r){return 1.79284291400159-0.85373472095314*r;}
+  float snoise(vec3 v){const vec2 C=vec2(1.0/6.0,1.0/3.0);const vec4 D=vec4(0.0,0.5,1.0,2.0);vec3 i=floor(v+dot(v,C.yyy));vec3 x0=v-i+dot(i,C.xxx);vec3 g=step(x0.yzx,x0.xyz);vec3 l=1.0-g;vec3 i1=min(g.xyz,l.zxy);vec3 i2=max(g.xyz,l.zxy);vec3 x1=x0-i1+C.xxx;vec3 x2=x0-i2+C.yyy;vec3 x3=x0-D.yyy;i=mod289(i);vec4 p=permute(permute(permute(i.z+vec4(0.0,i1.z,i2.z,1.0))+i.y+vec4(0.0,i1.y,i2.y,1.0))+i.x+vec4(0.0,i1.x,i2.x,1.0));float n_=1.0/7.0;vec3 ns=n_*D.wyz-D.xzx;vec4 j=p-49.0*floor(p*ns.z*ns.z);vec4 x_=floor(j*ns.z);vec4 y_=floor(j-7.0*x_);vec4 x=x_*ns.x+ns.yyyy;vec4 y=y_*ns.x+ns.yyyy;vec4 h=1.0-abs(x)-abs(y);vec4 b0=x.xxyy;vec4 b1=y.xxyy;vec4 s0=floor(b0)*2.0+1.0;vec4 s1=floor(b1)*2.0+1.0;vec4 sh=-step(h,vec4(0.0));vec4 a0=b0.xzyw+s0.xzyw*sh.xxyy;vec4 a1=b1.xzyw+s1.xzyw*sh.xxyy;vec3 p0=vec3(a0.xy,h.x);vec3 p1=vec3(a0.zw,h.y);vec3 p2=vec3(a1.xy,h.z);vec3 p3=vec3(a1.zw,h.w);vec4 norm=taylorInvSqrt(vec4(dot(p0,p0),dot(p1,p1),dot(p2,p2),dot(p3,p3)));p0*=norm.x;p1*=norm.y;p2*=norm.z;p3*=norm.w;vec4 m=max(0.6-vec4(dot(x0,x0),dot(x1,x1),dot(x2,x2),dot(x3,x3)),0.0);m=m*m;return 42.0*dot(m*m,vec4(dot(p0,x0),dot(p1,x1),dot(p2,x2),dot(p3,x3)));}
+  void main(){
+    vec3 viewDir=normalize(uCameraPos-vWorldPos); float f=fresnel(viewDir,vNormal,2.5); float f2=fresnel(viewDir,vNormal,5.0);
+    vec3 base=mix(uColorA,uColorB,vUv.y+sin(uTime*0.5+vWorldPos.x*2.0)*0.1);
+    float n=snoise(vWorldPos*1.5+uTime*0.3)*0.5+0.5; base=mix(base,uColorC,n*0.3*f);
+    float thickness=vUv.x*500.0+sin(vWorldPos.y*10.0+uTime)*100.0; vec3 irid=iridescence(max(dot(viewDir,vNormal),0.0),thickness);
+    vec3 emission=(uColorA*0.5+uColorC*0.5)*f2*0.8;
+    vec3 finalColor=base*(0.3+f*0.7)+irid*0.6+emission; finalColor*=smoothstep(0.0,0.5,f);
+    gl_FragColor=vec4(pow(finalColor,vec3(1.0/2.2)),1.0);
+  }
+`;
+
+const particleVertex = `
+  attribute float aSize; attribute vec3 aCustomColor; attribute float aPhase;
+  uniform float uTime; uniform float uPixelRatio; uniform vec3 uMouse; uniform float uMouseInfluence;
+  varying vec3 vColor; varying float vAlpha;
+  void main(){
+    vColor=aCustomColor; vec3 pos=position;
+    float t=uTime*0.3+aPhase; pos.x+=sin(t+pos.y*10.0)*0.1; pos.y+=cos(t*0.7+pos.x*10.0)*0.1; pos.z+=sin(t*0.5+pos.z*10.0)*0.1;
+    vec3 toMouse=uMouse-pos; float dist=length(toMouse); float inf=smoothstep(2.0,0.0,dist)*uMouseInfluence; pos+=normalize(toMouse)*inf*0.5;
+    float sizePulse=sin(uTime*2.0+aPhase*10.0)*0.3+1.0;
+    vec4 mv=modelViewMatrix*vec4(pos,1.0); gl_PointSize=aSize*sizePulse*(300.0/-mv.z)*uPixelRatio; gl_Position=projectionMatrix*mv;
+    vAlpha=smoothstep(-10.0,-2.0,mv.z);
+  }
+`;
+
+const particleFragment = `
+  varying vec3 vColor; varying float vAlpha;
+  void main(){ float dist=length(gl_PointCoord-0.5); float alpha=smoothstep(0.5,0.1,dist)*vAlpha; vec3 color=vColor*(1.0+(1.0-alpha)*0.5); gl_FragColor=vec4(color,alpha); }
+`;
+
+// ==========================================
+// 2. POST PROCESSING SHADERS (Chromatic Aberration, Vignette, Noise, ToneMap)
+// ==========================================
+const ChromaticAberrationShader = {
+  uniforms: { tDiffuse: { value: null }, offset: { value: new THREE.Vector2(0.0015, 0.0015) }, radialModulation: { value: true }, modulationOffset: { value: 0.3 } },
+  vertexShader: `varying vec2 vUv; void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,
+  fragmentShader: `uniform sampler2D tDiffuse; uniform vec2 offset; uniform bool radialModulation; uniform float modulationOffset; varying vec2 vUv; void main(){vec2 uv=vUv; vec2 center=vec2(0.5); float dist=length(uv-center); float mod=1.0; if(radialModulation) mod=1.0+dist*modulationOffset; vec4 cr=texture2D(tDiffuse,uv+offset*mod); vec4 cg=texture2D(tDiffuse,uv); vec4 cb=texture2D(tDiffuse,uv-offset*mod); gl_FragColor=vec4(cr.r,cg.g,cb.b,cg.a);}`
+};
+
+const VignetteShader = {
+  uniforms: { tDiffuse: { value: null }, offset: { value: 0.3 }, darkness: { value: 0.4 } },
+  vertexShader: `varying vec2 vUv; void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,
+  fragmentShader: `uniform sampler2D tDiffuse; uniform float offset; uniform float darkness; varying vec2 vUv; void main(){vec4 color=texture2D(tDiffuse,vUv); float dist=distance(vUv,vec2(0.5)); float vig=smoothstep(0.5-offset,0.5+offset,dist); vig=pow(vig,2.0); vec3 vigColor=mix(color.rgb,vec3(0.0),vig*darkness); gl_FragColor=vec4(vigColor,color.a);}`
+};
+
+const NoiseShader = {
+  uniforms: { tDiffuse: { value: null }, opacity: { value: 0.03 }, time: { value: 0 } },
+  vertexShader: `varying vec2 vUv; void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,
+  fragmentShader: `uniform sampler2D tDiffuse; uniform float opacity; uniform float time; varying vec2 vUv; float rand(vec2 co){return fract(sin(dot(co.xy,vec2(12.9898,78.233)))*43758.5453);} void main(){vec4 color=texture2D(tDiffuse,vUv); float noise=rand(vUv*100.0+time)*2.0-1.0; gl_FragColor=vec4(color.rgb+noise*opacity,color.a);}`
+};
+
+const ToneMapShader = {
+  uniforms: { tDiffuse: { value: null }, exposure: { value: 1.1 } },
+  vertexShader: `varying vec2 vUv; void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,
+  fragmentShader: `uniform sampler2D tDiffuse; uniform float exposure; varying vec2 vUv; vec3 ACESFilm(vec3 x){float a=2.51;float b=0.03;float c=2.43;float d=0.59;float e=0.14;return clamp((x*(a*x+b))/(x*(c*x+d)+e),0.0,1.0);} void main(){vec3 color=texture2D(tDiffuse,vUv).rgb; color*=exposure; color=ACESFilm(color); gl_FragColor=vec4(pow(color,vec3(1.0/2.2)),1.0);}`
+};
+
+// ==========================================
+// 3. MAIN APP LOGIC
+// ==========================================
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+gsap.registerPlugin(ScrollTrigger);
+
+// --- Scene Manager ---
+class SceneManager {
+  constructor(container) {
+    this.container = container; this.width = window.innerWidth; this.height = window.innerHeight;
+    this.time = 0; this.mouse = new THREE.Vector2(0,0); this.targetMouse = new THREE.Vector2(0,0);
+    this.initRenderer(); this.initScene(); this.initCamera(); this.initPost(); this.initListeners();
+  }
+  initRenderer() {
+    this.renderer = new THREE.WebGLRenderer({ antialias:true, alpha:true, powerPreference:'high-performance' });
+    this.renderer.setSize(this.width, this.height); this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    this.renderer.toneMapping = THREE.NoToneMapping; this.renderer.outputColorSpace = THREE.SRGBColorSpace;
+    this.container.appendChild(this.renderer.domElement);
+  }
+  initScene() { this.scene = new THREE.Scene(); this.scene.fog = new THREE.FogExp2(0x050508, 0.015); }
+  initCamera() { this.camera = new THREE.PerspectiveCamera(50, this.width/this.height, 0.1, 100); this.camera.position.set(0,0,5); this.cameraTarget = new THREE.Vector3(0,0,0); }
+  initPost() {
+    this.composer = new EffectComposer(this.renderer, { multisampling: 4 });
+    this.composer.addPass(new RenderPass(this.scene, this.camera));
+
+    // Bloom
+    this.bloomPass = new UnrealBloomPass(new THREE.Vector2(this.width, this.height), 1.2, 0.4, 0.85);
+    this.bloomPass.threshold = 0.85; this.bloomPass.strength = 1.2; this.bloomPass.radius = 0.4;
+    this.composer.addPass(this.bloomPass);
+
+    // Custom Passes
+    this.caPass = new ShaderPass(ChromaticAberrationShader);
+    this.vigPass = new ShaderPass(VignetteShader);
+    this.noisePass = new ShaderPass(NoiseShader);
+    this.tonePass = new ShaderPass(ToneMapShader);
+    
+    this.composer.addPass(this.caPass);
+    this.composer.addPass(this.vigPass);
+    this.composer.addPass(this.noisePass);
+    this.composer.addPass(this.tonePass);
+    this.composer.addPass(new OutputPass()); // Handles sRGB output
+  }
+  initListeners() {
+    window.addEventListener('resize', ()=>this.onResize());
+    window.addEventListener('mousemove', e=>{ this.targetMouse.x=(e.clientX/this.width)*2-1; this.targetMouse.y=-(e.clientY/this.height)*2+1; });
+    window.addEventListener('touchmove', e=>{ if(e.touches[0]){ this.targetMouse.x=(e.touches[0].clientX/this.width)*2-1; this.targetMouse.y=-(e.touches[0].clientY/this.height)*2+1; } }, {passive:true});
+  }
+  onResize() { this.width=window.innerWidth; this.height=window.innerHeight; this.renderer.setSize(this.width,this.height); this.composer.setSize(this.width,this.height); this.camera.aspect=this.width/this.height; this.camera.updateProjectionMatrix(); this.bloomPass.setSize(this.width,this.height); }
+  update(delta) { this.time+=delta; this.mouse.lerp(this.targetMouse, 0.05); this.camera.position.lerp(new THREE.Vector3(this.mouse.x*0.3, this.mouse.y*0.3, 5), 0.1); this.camera.lookAt(this.cameraTarget); }
+  render() { this.noisePass.uniforms.time.value = this.time; this.composer.render(); }
+}
+
+// --- Hero Object ---
+class HeroObject {
+  constructor(sm) {
+    this.sm = sm; this.group = new THREE.Group();
+    this.uniforms = { uTime:{value:0}, uMorphFactor:{value:0}, uNoiseScale:{value:1.5}, uDistortion:{value:0.15}, uCameraPos:{value:new THREE.Vector3()}, uColorA:{value:new THREE.Color(0xff006e)}, uColorB:{value:new THREE.Color(0x00f5d4)}, uColorC:{value:new THREE.Color(0xffbe0b)} };
+    this.createMesh(); sm.scene.add(this.group);
+  }
+  createMesh() {
+    const geo = new THREE.IcosahedronGeometry(1.5, 64);
+    const mat = new THREE.ShaderMaterial({ uniforms:this.uniforms, vertexShader:heroVertex, fragmentShader:heroFragment, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending, side:THREE.DoubleSide });
+    this.mesh = new THREE.Mesh(geo, mat); this.group.add(this.mesh);
+
+    // Wireframe
+    const wGeo = new THREE.IcosahedronGeometry(1.52, 16); const wMat = new THREE.MeshBasicMaterial({color:0x00f5d4,wireframe:true,transparent:true,opacity:0.08,blending:THREE.AdditiveBlending,depthWrite:false}); this.wire = new THREE.Mesh(wGeo,wMat); this.group.add(this.wire);
+    // Core
+    const cGeo = new THREE.SphereGeometry(0.6,32,32); const cMat = new THREE.MeshBasicMaterial({color:0xff006e,transparent:true,opacity:0.15,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.BackSide}); this.core = new THREE.Mesh(cGeo,cMat); this.group.add(this.core);
+  }
+  update(delta, scrollProgress) {
+    this.uniforms.uTime.value = this.sm.time; this.uniforms.uCameraPos.value.copy(this.sm.camera.position);
+    this.uniforms.uMorphFactor.value = THREE.MathUtils.lerp(this.uniforms.uMorphFactor.value, scrollProgress, 0.05);
+    this.group.rotation.y += delta*0.08; this.group.rotation.x = Math.sin(this.sm.time*0.3)*0.1;
+    this.wire.rotation.y -= delta*0.04; this.wire.rotation.z += delta*0.02;
+    const pulse = 1+Math.sin(this.sm.time*2)*0.05; this.core.scale.setScalar(pulse); this.core.material.opacity = 0.1+Math.sin(this.sm.time*1.5)*0.05;
+  }
+}
+
+// --- Particle System ---
+class ParticleSystem {
+  constructor(sm, count=6000) { // 6k for better perf in single file
+    this.sm=sm; this.count=count; this.uniforms={uTime:{value:0},uPixelRatio:{value:Math.min(window.devicePixelRatio,2)},uMouse:{value:new THREE.Vector3()},uMouseInfluence:{value:0}};
+    this.create(); sm.scene.add(this.points);
+  }
+  create() {
+    const geo=new THREE.BufferGeometry(); const pos=new Float32Array(this.count*3); const sizes=new Float32Array(this.count); const cols=new Float32Array(this.count*3); const phases=new Float32Array(this.count);
+    const cA=new THREE.Color(0xff006e), cB=new THREE.Color(0x00f5d4), cC=new THREE.Color(0xffbe0b);
+    for(let i=0;i<this.count;i++){
+      const phi=Math.acos(1-2*(i+0.5)/this.count); const theta=Math.PI*(1+Math.sqrt(5))*(i+0.5); const r=3.5+Math.random()*2.5;
+      pos[i*3]=r*Math.sin(phi)*Math.cos(theta); pos[i*3+1]=r*Math.sin(phi)*Math.sin(theta); pos[i*3+2]=r*Math.cos(phi);
+      sizes[i]=Math.random()*1.5+0.5; phases[i]=Math.random()*Math.PI*2;
+      const mr=Math.random(); const c=mr<0.5?cA.clone().lerp(cB,mr*2):cB.clone().lerp(cC,(mr-0.5)*2);
+      cols[i*3]=c.r; cols[i*3+1]=c.g; cols[i*3+2]=c.b;
+    }
+    geo.setAttribute('position',new THREE.BufferAttribute(pos,3)); geo.setAttribute('aSize',new THREE.BufferAttribute(sizes,1)); geo.setAttribute('aCustomColor',new THREE.BufferAttribute(cols,3)); geo.setAttribute('aPhase',new THREE.BufferAttribute(phases,1));
+    const mat=new THREE.ShaderMaterial({uniforms:this.uniforms,vertexShader:particleVertex,fragmentShader:particleFragment,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,vertexColors:true});
+    this.points=new THREE.Points(geo,mat); this.points.frustumCulled=false;
+  }
+  update(delta) {
+    this.uniforms.uTime.value=this.sm.time; this.uniforms.uMouse.value.set(this.sm.mouse.x*5,this.sm.mouse.y*5,0);
+    this.uniforms.uMouseInfluence.value=THREE.MathUtils.lerp(this.uniforms.uMouseInfluence.value,1.0,0.02);
+    this.points.rotation.y+=delta*0.005; this.points.rotation.x+=delta*0.002;
+  }
+}
+
+// --- Scroll Controller ---
+class ScrollController {
+  constructor(sm, hero, particles) {
+    this.sm=sm; this.hero=hero; this.particles=particles; this.setupScroll(); this.setupUI();
+  }
+  setupScroll() {
+    // Hero -> Morph Sphere to Torus (0 -> 0.5), Camera Pull Back
+    ScrollTrigger.create({ trigger:'#hero', start:'top top', end:'bottom top', scrub:1.5, onUpdate:self=>{ const p=self.progress; this.hero.uniforms.uMorphFactor.value=p*0.5; gsap.to(this.sm.camera.position,{z:5+p*3,duration:0.5,ease:'power2.out'}); this.particles.points.scale.setScalar(1+p*0.5); }});
+    
+    // About -> Morph Torus to Blob (0.5 -> 1.0), Camera Orbit
+    ScrollTrigger.create({ trigger:'#about', start:'top bottom', end:'bottom top', scrub:1.5, onUpdate:self=>{ const p=self.progress; this.hero.uniforms.uMorphFactor.value=0.5+p*0.5; const angle=p*Math.PI*0.5; const r=8; gsap.to(this.sm.camera.position,{x:Math.sin(angle)*r,z:Math.cos(angle)*r,duration:0.5,ease:'power2.out'}); this.sm.cameraTarget.set(0,0,0); }});
+    
+    // Work -> Morph back to Sphere (1.0 -> 0), Camera Return
+    ScrollTrigger.create({ trigger:'#work', start:'top bottom', end:'bottom bottom', scrub:1.5, onUpdate:self=>{ const p=self.progress; this.hero.uniforms.uMorphFactor.value=1-p; const angle=(1-p)*Math.PI*0.5; const r=8; gsap.to(this.sm.camera.position,{x:Math.sin(angle)*r,z:Math.cos(angle)*r,duration:0.5,ease:'power2.out'}); }, onLeave:()=>{ this.hero.uniforms.uMorphFactor.value=0; gsap.to(this.sm.camera.position,{x:0,z:5,duration:1}); }});
+  }
+  setupUI() {
+    // Hero Text Reveal
+    gsap.from('#hero h1 .line span', { yPercent:100, opacity:0, stagger:0.08, duration:1.2, ease:'expo.out', delay:0.3 });
+    gsap.from('.hero-sub, .scroll-indicator', { y:30, opacity:0, duration:1, delay:0.8, ease:'power3.out' });
+    
+    // Section Fade Up
+    gsap.utils.toArray('.scroll-section:not(#hero) .content').forEach(sec=>{ gsap.to(sec,{opacity:1,y:0,duration:1.2,ease:'expo.out',scrollTrigger:{trigger:sec,start:'top 80%',toggleClass:{targets:sec,className:'visible'}}}); });
+    
+    // Card Tilt
+    document.querySelectorAll('[data-tilt]').forEach(card=>{ card.addEventListener('mousemove',e=>{ const r=card.getBoundingClientRect(); const x=(e.clientX-r.left)/r.width-0.5; const y=(e.clientY-r.top)/r.height-0.5; gsap.to(card,{rotationY:x*15,rotationX:-y*15,duration:0.4,ease:'power2.out',transformPerspective:1000}); }); card.addEventListener('mouseleave',()=>gsap.to(card,{rotationY:0,rotationX:0,duration:0.6,ease:'elastic.out(1,0.5)'})); });
+  }
+}
+
+// --- INIT ---
+const container=document.getElementById('canvas-container');
+const sm=new SceneManager(container);
+const hero=new HeroObject(sm);
+const particles=new ParticleSystem(sm, 6000);
+const scroll=new ScrollController(sm, hero, particles);
+
+function animate(){ requestAnimationFrame(animate); const delta=sm.renderer.getDelta(); sm.update(delta); hero.update(delta, hero.uniforms.uMorphFactor.value); particles.update(delta); sm.render(); }
+animate();
+
+console.log('%c NEONVERSE READY ', 'background:#ff006e;color:#050508;font-size:14px;font-weight:bold;padding:4px 8px;border-radius:4px;');
+</script>
 </body>
 </html>
