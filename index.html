@@ -3,18 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>RGSMT - Minecraft & VPS Hosting</title>
+    <title>RGSMT - 3D Animated Website</title>
     <style>
-        :root {
-            --bg: #0a0a0f;
-            --card-bg: #12121a;
-            --text: #e0e0e0;
-            --accent: #ff00ff;
-            --accent-hover: #ff00cc;
-            --muted: #a0a0a0;
-            --border: #2a2a3a;
-        }
-
+        /* Reset and Base Styles */
         * {
             margin: 0;
             padding: 0;
@@ -23,797 +14,229 @@
 
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: var(--bg);
-            color: var(--text);
-            line-height: 1.6;
+            background-color: #0a0a0f;
+            color: #e0e0e0;
+            overflow-x: hidden;
+            height: 100vh;
             display: flex;
             flex-direction: column;
-            min-height: 100vh;
         }
 
+        /* Header / Logo Area */
         header {
             position: fixed;
             top: 0;
             width: 100%;
-            background: rgba(10, 10, 15, 0.9);
-            padding: 0.8rem 2rem;
+            padding: 1rem 2rem;
             display: flex;
             justify-content: space-between;
             align-items: center;
             z-index: 1000;
-            border-bottom: 1px solid var(--border);
         }
 
         .logo {
             font-size: 1.5rem;
             font-weight: 800;
-            color: var(--accent);
+            color: #ff00ff;
             letter-spacing: 2px;
             text-transform: uppercase;
         }
 
-        .user-profile {
-            display: flex;
-            align-items: center;
-            gap: 1rem;
-            color: var(--muted);
+        /* Main Carousel Container */
+        .carousel-container {
+            position: relative;
+            width: 100%;
+            height: 100vh;
+            overflow: hidden;
+            perspective: 1000px; /* Enable 3D */
         }
 
-        .user-profile img {
-            width: 30px;
-            height: 30px;
-            border-radius: 50%;
-        }
-
-        .user-profile span {
-            font-weight: 600;
-        }
-
-        .minimize-btn, .maximize-btn {
-            background: none;
-            border: none;
-            color: var(--muted);
-            cursor: pointer;
-            font-size: 1.2rem;
-        }
-
-        .sidebar {
-            position: fixed;
+        /* The 3D Slide Container */
+        .carousel-wrapper {
+            position: absolute;
             top: 0;
             left: 0;
-            width: 250px;
-            height: 100vh;
-            background: #0d0d14;
-            padding: 1.5rem 1rem;
-            display: flex;
-            flex-direction: column;
-            gap: 1rem;
-            z-index: 900;
-        }
-
-        .sidebar-item {
-            display: flex;
-            align-items: center;
-            gap: 0.8rem;
-            color: var(--muted);
-            text-decoration: none;
-            padding: 0.5rem 0;
-            border-radius: 6px;
-            transition: 0.3s;
-        }
-
-        .sidebar-item:hover {
-            background: var(--card-bg);
-        }
-
-        .sidebar-item.active {
-            background: var(--accent);
-            color: white;
-        }
-
-        .sidebar-item i {
-            font-size: 1.2rem;
-        }
-
-        .main-content {
-            flex: 1;
-            padding: 2rem;
-            max-width: 1200px;
-            margin: 0 auto;
-            width: 100%;
-        }
-
-        .tab-header {
-            display: flex;
-            gap: 1rem;
-            margin-bottom: 1.5rem;
-            flex-wrap: wrap;
-        }
-
-        .tab {
-            background: var(--card-bg);
-            padding: 0.5rem 1rem;
-            border-radius: 20px;
-            color: var(--muted);
-            cursor: pointer;
-            transition: 0.3s;
-        }
-
-        .tab.active {
-            background: var(--accent);
-            color: white;
-        }
-
-        .section {
-            display: none;
-        }
-
-        .section.active {
-            display: block;
-        }
-
-        .mods-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-            gap: 1.5rem;
-        }
-
-        .mod-card {
-            background: var(--card-bg);
-            padding: 1.5rem;
-            border-radius: 10px;
-            border: 1px solid var(--border);
-            transition: 0.3s;
-        }
-
-        .mod-card:hover {
-            box-shadow: 0 0 15px rgba(255, 0, 255, 0.2);
-            transform: translateY(-3px);
-        }
-
-        .mod-card h3 {
-            color: var(--accent);
-            text-transform: uppercase;
-            font-size: 0.85rem;
-            margin-bottom: 0.5rem;
-        }
-
-        .mod-card p {
-            color: var(--muted);
-            font-size: 0.8rem;
-            margin-bottom: 0.8rem;
-        }
-
-        .mod-card .download {
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            color: var(--accent);
-        }
-
-        .mod-card .download button {
-            background: var(--accent);
-            color: white;
-            border: none;
-            padding: 0.5rem 1rem;
-            border-radius: 4px;
-            cursor: pointer;
-            font-weight: 600;
-        }
-
-        .mod-card .installed {
-            background: #2ecc71;
-            color: white;
-        }
-
-        .skin-section {
-            display: flex;
-            flex-direction: column;
-            gap: 2rem;
-        }
-
-        .skin-preview {
-            width: 200px;
-            height: 300px;
-            background: #1a1a24;
-            border-radius: 10px;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .character {
             width: 100%;
             height: 100%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
+            transform-style: preserve-3d;
+            transition: transform 1s ease-out;
         }
 
-        .skin-options {
-            display: flex;
-            gap: 1rem;
-            margin-bottom: 1rem;
-        }
-
-        .skin-option {
-            background: var(--card-bg);
-            padding: 0.5rem 1rem;
-            border-radius: 20px;
-            cursor: pointer;
-            transition: 0.3s;
-        }
-
-        .skin-option.active {
-            background: var(--accent);
-            color: white;
-        }
-
-        .import-skin {
+        /* Individual Slides */
+        .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
             width: 100%;
-            height: 200px;
-            background: #1a1a24;
-            border: 2px dashed var(--accent);
-            border-radius: 10px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            transition: 0.3s;
-        }
-
-        .import-skin:hover {
-            background: #222;
-        }
-
-        .curated-presets {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-            gap: 1rem;
-            margin-top: 1rem;
-        }
-
-        .preset-card {
-            background: var(--card-bg);
-            padding: 1rem;
-            border-radius: 8px;
-            text-align: center;
-            transition: 0.3s;
-        }
-
-        .preset-card:hover {
-            transform: translateY(-2px);
-        }
-
-        .preset-card img {
-            width: 50px;
-            height: 50px;
-            margin-bottom: 0.5rem;
-        }
-
-        .console-section {
-            background: var(--card-bg);
-            padding: 2rem;
-            border-radius: 10px;
-            margin-bottom: 2rem;
-        }
-
-        .console-logs {
-            max-height: 400px;
-            overflow-y: auto;
-            padding: 1rem;
-            background: #0d0d14;
-            border-radius: 8px;
-            font-family: 'Courier New', monospace;
-            color: #ccc;
-            font-size: 0.9rem;
-        }
-
-        .console-input {
-            display: flex;
-            gap: 0.5rem;
-            margin-top: 1rem;
-        }
-
-        .console-input input {
-            flex: 1;
-            padding: 0.8rem;
-            border: none;
-            border-radius: 4px;
-            background: #0d0d14;
-            color: var(--text);
-            font-size: 0.9rem;
-        }
-
-        .console-input button {
-            padding: 0.8rem 1.5rem;
-            background: var(--accent);
-            color: white;
-            border: none;
-            border-radius: 4px;
-            cursor: pointer;
-            font-weight: 600;
-        }
-
-        .settings-section {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 2rem;
-        }
-
-        .settings-categories {
+            height: 100%;
+            backface-visibility: hidden;
             display: flex;
             flex-direction: column;
-            gap: 1rem;
-        }
-
-        .settings-category {
-            background: var(--card-bg);
-            padding: 1rem;
-            border-radius: 8px;
-            cursor: pointer;
-            transition: 0.3s;
-        }
-
-        .settings-category:hover {
-            background: var(--accent);
-            color: white;
-        }
-
-        .theme-presets {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 1rem;
-        }
-
-        .theme-card {
-            background: var(--card-bg);
-            padding: 1rem;
-            border-radius: 8px;
-            text-align: center;
-            transition: 0.3s;
-        }
-
-        .theme-card:hover {
-            transform: scale(1.02);
-        }
-
-        .theme-color-dots {
-            display: flex;
             justify-content: center;
-            gap: 0.5rem;
-            margin-bottom: 0.5rem;
-        }
-
-        .slider-container {
-            margin: 1.5rem 0;
-        }
-
-        .slider {
-            width: 100%;
-            margin: 0.5rem 0;
-        }
-
-        .toggle-enabled {
-            display: inline-block;
-            padding: 0.5rem 1rem;
-            background: var(--accent);
-            color: white;
-            border: none;
-            border-radius: 20px;
-            cursor: pointer;
-            margin-top: 1rem;
-        }
-
-        footer {
+            align-items: center;
             text-align: center;
             padding: 2rem;
-            color: var(--muted);
-            font-size: 0.85rem;
-            margin-top: auto;
+        }
+
+        /* Slide 1 (Baroque) */
+        .slide-1 {
+            background: linear-gradient(to bottom, #f0f8ff, #e6f3ff);
+            transform: rotateY(0deg);
+        }
+
+        /* Slide 2 (Circle HQ) */
+        .slide-2 {
+            background: linear-gradient(to bottom, #fcf0f8, #f3e6f3);
+            transform: rotateY(90deg); /* Start rotated to the side */
+        }
+
+        /* Content Styles */
+        .slide-title {
+            font-size: 8rem;
+            font-family: 'Playfair Display', serif;
+            font-weight: 800;
+            color: #ff00ff;
+            text-shadow: 0 0 10px rgba(255, 0, 255, 0.5);
+            margin-bottom: 1rem;
+            line-height: 1.1;
+        }
+
+        .slide-subtitle {
+            font-size: 1.5rem;
+            color: #ffd700;
+            text-shadow: 0 0 5px rgba(255, 215, 0, 0.5);
+        }
+
+        /* Navigation Arrows */
+        .nav-arrow {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: rgba(255, 0, 255, 0.2);
+            border: 2px solid #ff00ff;
+            color: #ff00ff;
+            font-size: 1.5rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            z-index: 10;
+            transition: all 0.3s ease;
+        }
+
+        .nav-arrow:hover {
+            background: rgba(255, 0, 255, 0.5);
+            transform: scale(1.1);
+        }
+
+        .nav-left {
+            left: 2rem;
+        }
+
+        .nav-right {
+            right: 2rem;
+        }
+
+        /* Footer / Bottom Text */
+        .footer-text {
+            position: absolute;
+            bottom: 2rem;
+            color: #aaa;
+            font-size: 0.9rem;
+            text-align: center;
+            width: 100%;
+        }
+
+        /* Responsive Adjustments */
+        @media (max-width: 768px) {
+            .slide-title {
+                font-size: 5rem;
+            }
+            .nav-arrow {
+                width: 40px;
+                height: 40px;
+                font-size: 1.2rem;
+            }
         }
     </style>
 </head>
 <body>
 
+    <!-- Header -->
     <header>
         <div class="logo">RGSMT</div>
-        <div class="user-profile">
-            <img src="https://via.placeholder.com/30" alt="User Avatar">
-            <span>its_gyan</span>
-        </div>
-        <button class="minimize-btn">-</button>
-        <button class="maximize-btn">+</button>
     </header>
 
-    <nav class="sidebar">
-        <a href="#" class="sidebar-item active" id="mods">
-            <i>📦</i>
-            Mods & Content
-        </a>
-        <a href="#" class="sidebar-item" id="skin">
-            <i>👕</i>
-            Skin & Cape
-        </a>
-        <a href="#" class="sidebar-item" id="denoise">
-            <i>🌊</i>
-            Denoise
-        </a>
-        <a href="#" class="sidebar-item" id="console">
-            <i>💻</i>
-            Console
-        </a>
-        <a href="#" class="sidebar-item" id="friends">
-            <i>👥</i>
-            Friends
-        </a>
-        <a href="#" class="sidebar-item" id="accounts">
-            <i>👥</i>
-            Accounts
-        </a>
-        <a href="#" class="sidebar-item" id="settings">
-            <i>⚙️</i>
-            Settings
-        </a>
-    </nav>
-
-    <main class="main-content">
-        <!-- MODS SECTION -->
-        <section class="section active" id="mods-section">
-            <div class="tab-header">
-                <div class="tab active" data-tab="mods">MODS</div>
-                <div class="tab" data-tab="shaders">SHADERS</div>
-                <div class="tab" data-tab="resource">RESOURCE PACKS</div>
-                <div class="tab" data-tab="datapacks">DATAPACKS</div>
-                <div class="tab" data-tab="modpacks">MODPACKS</div>
-            </div>
-            
-            <div class="search-bar">
-                <input type="text" placeholder="Search mods for Minecraft 26.1 (26.1)...">
-                <button class="btn-locked" title="Locked to 26.1 (26.1)">Locked to 26.1 (26.1)</button>
-                <select class="sort-dropdown">
-                    <option>Most Downloads</option>
-                    <option>Recently Updated</option>
-                </select>
+    <!-- Main Carousel -->
+    <div class="carousel-container">
+        <div class="carousel-wrapper" id="carousel-wrapper">
+            <!-- Slide 1: Baroque Baroque -->
+            <div class="slide slide-1">
+                <h1 class="slide-title">Baroque Baroque</h1>
+                <p class="slide-subtitle">A living installation where real-time data, sound and movement turn Circles financial network into a space you can walk through.</p>
             </div>
 
-            <div class="mods-grid">
-                <!-- Mod Card 1 -->
-                <div class="mod-card">
-                    <h3>Fabric API</h3>
-                    <p>Lightweight and modular API providing common hooks and intercompatibility measures utilized by the Fabric...</h3>
-                    <div class="download">
-                        <span>302.2K dl</span>
-                        <button>INSTALL</button>
-                    </div>
-                </div>
-
-                <!-- Mod Card 2 -->
-                <div class="mod-card installed">
-                    <h3>Sodium</h3>
-                    <p>A high-performance rendering engine replacement for Minecraft that greatly improves frame rates and reduces...</h3>
-                    <div class="download">
-                        <span>255.2K dl</span>
-                        <button disabled>Installed</button>
-                    </div>
-                </div>
-
-                <!-- Mod Card 3 -->
-                <div class="mod-card installed">
-                    <h3>Iris Shaders</h3>
-                    <p>A modern shader pack loader for Minecraft intended to be compatible with existing Optifine shader packs.</p>
-                    <div class="download">
-                        <span>202.8K dl</span>
-                        <button disabled>Installed</button>
-                    </div>
-                </div>
-
-                <!-- Mod Card 4 -->
-                <div class="mod-card">
-                    <h3>Entity Culling</h3>
-                    <p>Using async path-tracing to hide Block/Entities that are not visible.</p>
-                    <div class="download">
-                        <span>199.8K dl</span>
-                        <button>INSTALL</button>
-                    </div>
-                </div>
-
-                <!-- Mod Card 5 -->
-                <div class="mod-card">
-                    <h3>Cloth Config API</h3>
-                    <p>Configuration Library for Minecraft Mods</p>
-                    <div class="download">
-                        <span>194.8K dl</span>
-                        <button>INSTALL</button>
-                    </div>
-                </div>
-
-                <!-- Mod Card 5 -->
-                <div class="mod-card installed">
-                    <h3>FerriteCore</h3>
-                    <p>Memory usage optimizations</p>
-                    <div class="download">
-                        <span>175.4K dl</span>
-                        <button disabled>Installed</button>
-                    </div>
-                </div>
+            <!-- Slide 2: Circle HQ -->
+            <div class="slide slide-2">
+                <h1 class="slide-title">Circle hq</h1>
+                <p class="slide-subtitle">A living installation where real-time data, sound and movement turn Circles financial network into a space you can walk through.</p>
             </div>
-        </section>
+        </div>
 
-        <!-- SKIN SECTION -->
-        <section class="section" id="skin-section" style="display: none;">
-            <h2>Skin & Cape Customizer</h2>
-            <p>Choose from 18 bundled skins or upload your own PNG. Presets work offline; modded profiles can load your saved skin in game.</p>
+        <!-- Navigation Arrows -->
+        <div class="nav-arrow nav-left" id="prev-arrow">←</div>
+        <div class="nav-arrow nav-right" id="next-arrow">→</div>
+    </div>
 
-            <div class="skin-options">
-                <div class="skin-option active" data-type="classic">Classic (4px)</div>
-                <div class="skin-option" data-type="slim">Slim / Alex (3px)</div>
-                <div class="skin-option" data-type="idle">IDLE</div>
-                <div class="skin-option" data-type="walk">WALK</div>
-                <div class="skin-option" data-type="run">RUN</div>
-            </div>
-
-            <div class="skin-preview">
-                <div class="character">
-                    <!-- Character model placeholder -->
-                </div>
-            </div>
-
-            <div class="import-skin">
-                Choose Skin File (.PNG)
-                <br>
-                Drag and drop 64x64 skin textures file
-            </div>
-
-            <div class="curated-presets">
-                <div class="preset-card">
-                    <img src="https://via.placeholder.com/50" alt="Victus Cyber Knight">
-                    <h4>Victus Cyber Knight</h4>
-                    <p>Default Model</p>
-                </div>
-                <div class="preset-card">
-                    <img src="https://via.placeholder.com/50" alt="Neon Hunter">
-                    <h4>Neon Hunter</h4>
-                    <p>Slim Model</p>
-                </div>
-                <div class="preset-card">
-                    <img src="https://via.placeholder.com/50" alt="Void Assassin">
-                    <h4>Void Assassin</h4>
-                    <p>Default Model</p>
-                </div>
-                <div class="preset-card">
-                    <img src="https://via.placeholder.com/50" alt="Modern Steve">
-                    <h4>Modern Steve</h4>
-                    <p>Default Model</p>
-                </div>
-                <div class="preset-card">
-                    <img src="https://via.placeholder.com/50" alt="Modern Alex">
-                    <h4>Modern Alex</h4>
-                    <p>Slim Model</p>
-                </div>
-                <div class="preset-card">
-                    <img src="https://via.placeholder.com/50" alt="Ember Warrior">
-                    <h4>Ember Warrior</h4>
-                    <p>Default Model</p>
-                </div>
-                <div class="preset-card">
-                    <img src="https://via.placeholder.com/50" alt="Frost Guardian">
-                    <h4>Frost Guardian</h4>
-                    <p>Default Model</p>
-                </div>
-                <div class="preset-card">
-                    <img src="https://via.placeholder.com/50" alt="Forest Ranger">
-                    <h4>Forest Ranger</h4>
-                    <p>Default Model</p>
-                </div>
-            </div>
-        </section>
-
-        <!-- CONSOLE SECTION -->
-        <section class="section" id="console-section" style="display: none;">
-            <h2>Minecraft Console</h2>
-            <p>Real-time launch pipeline & game runtime logs</p>
-            
-            <div class="console-logs">
-                [1:31:00 PM] LAUNCHER VictusClient Core v1.0.0 initialized successfully.<br>
-                [1:31:00 PM] INFO Hardware acceleration enabled. Glassmorphism compositor ready.
-            </div>
-
-            <div class="console-input">
-                <input type="text" placeholder="Enter launcher or minecraft command (e.g. /help, /gc, /clear)...">
-                <button>SEND</button>
-            </div>
-        </section>
-
-        <!-- ACCOUNTS SECTION -->
-        <section class="section" id="accounts-section" style="display: none;">
-            <h2>Your Accounts</h2>
-            <p>1 account connected to this launcher</p>
-            
-            <div class="search-bar">
-                <input type="text" placeholder="Search accounts...">
-            </div>
-            
-            <div class="accounts-list">
-                <div class="account-card">
-                    <img src="https://via.placeholder.com/50" alt="Profile Picture">
-                    <h4>its_gyan</h4>
-                    <span class="status offline">OFFLINE</span>
-                    <div class="profile-check">
-                        <span class="active-check">Active Profile</span>
-                    </div>
-                </div>
-            </div>
-            
-            <button class="btn-add" style="margin-top: 1rem; background: var(--accent); color: white; border: none; padding: 0.8rem 1.5rem; border-radius: 4px;">+ Add Account</button>
-        </section>
-
-        <!-- SETTINGS SECTION -->
-        <section class="section" id="settings-section" style="display: none;">
-            <h2>Settings</h2>
-            <p>Configure appearance, performance, Java runtimes, and launcher behavior</p>
-
-            <div class="settings-categories">
-                <div class="settings-category active" data-section="appearance">Appearance & Theme</div>
-                <div class="settings-category" data-section="discord">Discord Presence</div>
-                <div class="settings-category" data-section="general">General</div>
-                <div class="settings-category" data-section="minecraft">Minecraft Defaults</div>
-                <div class="settings-category" data-section="java">Java Runtime</div>
-                <div class="settings-category" data-section="downloads">Downloads & Cache</div>
-                <div class="settings-category" data-section="about">About Launcher</div>
-            </div>
-
-            <div class="settings-content">
-                <div class="theme-presets">
-                    <div class="theme-card">
-                        <div class="theme-color-dots">
-                            <span class="dot" style="background: #ff6b6b;"></span>
-                            <span class="dot" style="background: #4ecdc4;"></span>
-                        </div>
-                        <h3>Bubblegum</h3>
-                    </div>
-                    <div class="theme-card">
-                        <div class="theme-color-dots">
-                            <span class="dot" style="background: #7b1fa2;"></span>
-                            <span class="dot" style="background: #6a1b9a;"></span>
-                        </div>
-                        <h3>Victus Purple</h3>
-                    </div>
-                    <div class="theme-card">
-                        <div class="theme-color-dots">
-                            <span class="dot" style="background: #03a9f4;"></span>
-                            <span class="dot" style="background: #00bcd4;"></span>
-                        </div>
-                        <h3>Midnight Blue</h3>
-                    </div>
-                    <div class="theme-card">
-                        <div class="theme-color-dots">
-                            <span class="dot" style="background: #e53935;"></span>
-                            <span class="dot" style="background: #ff9800;"></span>
-                        </div>
-                        <h3>Crimson</h3>
-                    </div>
-                    <div class="theme-card">
-                        <div class="theme-color-dots">
-                            <span class="dot" style="background: #43a047;"></span>
-                            <span class="dot" style="background: #00bfa5;"></span>
-                        </div>
-                        <h3>Emerald</h3>
-                    </div>
-                    <div class="theme-card">
-                        <div class="theme-color-dots">
-                            <span class="dot" style="background: #0097a7;"></span>
-                            <span class="dot" style="background: #00acc1;"></span>
-                        </div>
-                        <h3>Cyan</h3>
-                    </div>
-                    <div class="theme-card">
-                        <div class="theme-color-dots">
-                            <span class="dot" style="background: #fdd835;"></span>
-                            <span class="dot" style="background: #ff8f00;"></span>
-                        </div>
-                        <h3>Sunset</h3>
-                    </div>
-                    <div class="theme-card">
-                        <div class="theme-color-dots">
-                            <span class="dot" style="background: #212121;"></span>
-                            <span class="dot" style="background: #757575;"></span>
-                        </div>
-                        <h3>Monochrome</h3>
-                    </div>
-                </div>
-
-                <div class="launcher-appearance">
-                    <h3>Launcher Background Wallpaper URL</h3>
-                    <input type="text" placeholder="https://example.com/custom-wallpaper.png...">
-                    
-                    <div class="slider-container">
-                        <label>Wallpaper Opacity</label>
-                        <input type="range" min="0" max="100" value="40" class="slider">
-                        <span>40%</span>
-                    </div>
-
-                    <div class="slider-container">
-                        <label>Accent Glow Intensity</label>
-                        <input type="range" min="0" max="100" value="35" class="slider">
-                        <span>35%</span>
-                    </div>
-
-                    <div class="fluid-ui">
-                        <h3>Fluid UI Animations</h3>
-                        <p>Spring transitions & grow pulses</p>
-                        <button class="toggle-enabled">ENABLED</button>
-                    </div>
-
-                    <div class="cursor-magnetism">
-                        <h3>Cursor Particle Magnetism</h3>
-                        <p>Attracts floating particles to cursor with accent glow</p>
-                        <button class="toggle-enabled">ENABLED</button>
-                    </div>
-                </div>
-            </div>
-        </section>
-    </main>
-
-    <footer>
-        <p>2024 RGSMT Hosting • Minecraft • VPS • RDP • India • <a href="#" style="color: var(--accent);">Discord.gg/RGSM</a></p>
-    </footer>
+    <!-- Footer Text -->
+    <div class="footer-text">
+        © 2024 RGSMT | Creative Developer | Open to a permanent role and freelance projects
+    </div>
 
     <script>
-        // Sidebar Navigation
-        const sidebarItems = document.querySelectorAll('.sidebar-item');
-        const mainContent = document.querySelector('.main-content');
-        const sections = document.querySelectorAll('.section');
+        // 3D Carousel Logic
+        const carouselWrapper = document.getElementById('carousel-wrapper');
+        const prevArrow = document.getElementById('prev-arrow');
+        const nextArrow = document.getElementById('next-arrow');
 
-        sidebarItems.forEach(item => {
-            item.addEventListener('click', () => {
-                sidebarItems.forEach(i => i.classList.remove('active'));
-                item.classList.add('active');
-                
-                // Hide all sections
-                sections.forEach(section => section.classList.remove('active'));
-                
-                // Show corresponding section
-                const sectionId = item.id + '-section';
-                const section = document.getElementById(sectionId);
-                if (section) section.classList.add('active');
-            });
-        });
+        let currentSlideIndex = 0; // 0 = Slide 1, 1 = Slide 2
 
-        // Tab Navigation (Mods Section)
-        const modTabs = document.querySelectorAll('.tab');
-        const modsGrid = document.querySelector('.mods-grid');
-        
-        modTabs.forEach(tab => {
-            tab.addEventListener('click', () => {
-                modTabs.forEach(t => t.classList.remove('active'));
-                tab.classList.add('active');
-                
-                // Here you would load different content based on tab
-                // For now, we just keep the current mods grid
-            });
-        });
+        // Function to go to the next slide (3D rotation)
+        function goToNextSlide() {
+            // Rotate the container 90 degrees clockwise
+            carouselWrapper.style.transform = 'rotateY(90deg)';
+            
+            // Update the index (for logic, though visually it's handled by rotation)
+            currentSlideIndex = (currentSlideIndex + 1) % 2;
+            
+            // After a short delay, reset the rotation to prepare for next click
+            setTimeout(() => {
+                carouselWrapper.style.transform = 'rotateY(0deg)';
+            }, 1000);
+        }
 
-        // Settings Categories
-        const settingsCategories = document.querySelectorAll('.settings-category');
-        const settingsContent = document.querySelector('.settings-content');
+        // Function to go to the previous slide (counter-rotation)
+        function goToPrevSlide() {
+            // Rotate the container 90 degrees counter-clockwise
+            carouselWrapper.style.transform = 'rotateY(-90deg)';
+            
+            // Update index
+            currentSlideIndex = (currentSlideIndex - 1 + 2) % 2;
+            
+            setTimeout(() => {
+                carouselWrapper.style.transform = 'rotateY(0deg)';
+            }, 1000);
+        }
 
-        settingsCategories.forEach(category => {
-            category.addEventListener('click', () => {
-                settingsCategories.forEach(cat => cat.classList.remove('active'));
-                category.classList.add('active');
-                
-                // Update content based on category (simplified)
-                if (category.dataset.section === 'appearance') {
-                    settingsContent.innerHTML = `
-                        <div class="theme-presets">
-                            <!-- Theme cards -->
-                        </div>
-                        <div class="launcher-appearance">
-                            <!-- Settings -->
-                        </div>
-                    `;
-            });
-        });
+        // Event Listeners
+        nextArrow.addEventListener('click', goToNextSlide);
+        prevArrow.addEventListener('click', goToPrevSlide);
+
+        // Optional: Auto-advance every 5 seconds
+        // setInterval(goToNextSlide, 5000);
     </script>
 
 </body>
